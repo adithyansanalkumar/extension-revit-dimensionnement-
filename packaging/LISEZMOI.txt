@@ -1,0 +1,23 @@
+﻿DIM Aérau {{VERSION}} - extension Revit (dimensionnement des gaines)
+
+INSTALLER
+1. Fermez Revit.
+2. Extrayez tout le fichier ZIP dans un dossier.
+3. Double-cliquez sur INSTALLER.cmd.
+4. Ouvrez Revit. Si Revit demande une autorisation, choisissez « Toujours charger ».
+   L'onglet « DIM Aérau » apparaît dans le ruban.
+
+VERSIONS DE REVIT
+- 2022 : testée.
+- 2023, 2024, 2025 et 2026 : même code que 2022, non testées.
+
+AVANT D'UTILISER
+- Travaillez d'abord sur une copie de la maquette.
+- Saisissez la perte de charge (fabricant) des bouches, registres et équipements :
+  une valeur absente compte pour zéro.
+- Les résultats sont à vérifier par un ingénieur CVC, surtout pour le ventilateur.
+- Ctrl+Z dans Revit annule l'envoi des sections.
+
+DÉSINSTALLER
+Fermez Revit, puis supprimez le dossier :
+%APPDATA%\Autodesk\ApplicationPlugins\DimAerau.bundle
