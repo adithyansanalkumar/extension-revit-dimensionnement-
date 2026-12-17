@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DIM Aérau</title>
+<style>
+:root{
+  --bg:#091423; --ink:#f4f8ff; --ink2:#b4c3d9; --ink3:#8b9db8;
+  --blue:#2a6dda; --link:#63a9ff; --line:rgba(160,190,235,.15); --glass2:rgba(170,200,240,.07);
+  --field:rgba(60,130,240,.17); --field-line:rgba(110,165,250,.28);
+  --ok:#22c98a; --cyan:#22c5e8; --warn:#f7b52c; --bad:#ff5d5d; --violet:#a864f7;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);color-scheme:dark;overflow:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(560px 420px at 30% 4%,#17447f 0,transparent 72%),
+  radial-gradient(620px 480px at 96% 8%,#10415f 0,transparent 72%),
+  radial-gradient(760px 560px at 86% 92%,#1d408a 0,transparent 72%),
+  radial-gradient(620px 420px at 42% 104%,#154069 0,transparent 72%)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #8cc0ff;outline-offset:2px}
+h1{font-size:24px;line-height:1.2;margin:0;font-weight:700;text-wrap:balance}
+h2{font-size:15px;margin:0;font-weight:650}
+p{margin:0}
+.muted{color:var(--ink2)} .small{font-size:12.5px}
+.glass{background:linear-gradient(160deg,rgba(150,180,225,.15),var(--glass2));border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(22px)}
+
+/* cadre */
+.app{height:100%;display:grid;grid-template-columns:232px minmax(0,1fr);gap:16px;padding:16px}
+.side{background:linear-gradient(170deg,rgba(9,19,34,.88),rgba(13,24,42,.82));display:flex;flex-direction:column;padding:18px 14px}
+.brand{display:flex;gap:11px;align-items:center;padding:0 6px 18px}
+.brand svg{width:36px;height:36px;color:#5aa4ff;flex:none}
+.brand b{display:block;font-size:15px;line-height:1.2}
+.nav{display:grid;gap:4px}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:11px;color:#dbe6f6}
+.nav button:hover{background:rgba(120,160,230,.12)}
+.nav button[aria-current=page]{background:linear-gradient(90deg,#2657bd,#112754);color:#fff;font-weight:600;box-shadow:inset 3px 0 #63a9ff}
+.nav svg,.btn svg{width:18px;height:18px;flex:none}
+.nav i{margin-left:auto;font-style:normal;font-size:12px;font-weight:650;background:var(--warn);color:#251a00;border-radius:99px;padding:1px 8px}
+.foot{margin-top:auto;padding:14px 8px 0;border-top:1px solid var(--line)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c,var(--ok));margin-right:8px;flex:none}
+.main{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
+.top{display:flex;align-items:center;gap:14px;padding:11px 18px;flex:none}
+.top label{display:grid;gap:1px;font-size:12px;color:var(--ink2);min-width:0}
+.top label input{background:none;border:0;border-bottom:1px solid transparent;font-size:15px;font-weight:600;padding:1px 0;color:var(--ink);width:100%}
+.top label input:hover,.top label input:focus{border-color:var(--field-line)}
+.chip{display:inline-flex;align-items:center;white-space:nowrap;background:rgba(160,190,235,.13);border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-size:13px;font-weight:600}
+.cut{overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.seg{display:inline-flex;background:rgba(8,18,34,.5);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:9px;color:var(--ink2);font-size:13px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:600}
+.view{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;scrollbar-color:#4a5d7d transparent}
+.headrow{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(160,190,235,.11);border-radius:11px;padding:8px 14px;font-weight:600;font-size:13.5px;white-space:nowrap}
+.btn:hover{background:rgba(160,190,235,.2)}
+.btn.pri{background:linear-gradient(180deg,#347aec,#2159c0);border-color:#4b8cf3}
+.btn.pri:hover{background:#3a82f5}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.txt{border:0;background:none;color:var(--link);font-weight:600;padding:2px}
+.txt:hover{text-decoration:underline}
+
+/* dimensionnement */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;flex:none}
+.kpi{padding:12px 16px}
+.kpi .small{display:flex;align-items:center;font-weight:600}
+.kpi strong{font-size:25px;line-height:1.25;font-variant-numeric:tabular-nums;font-weight:700}
+.kpi u{text-decoration:none;font-size:13px;color:var(--ink2);margin-left:5px}
+.work{display:grid;gap:14px;flex:1 0 auto;min-height:430px;height:0}
+.left{display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0}
+.run{padding:10px 16px 12px;flex:none}
+.duct{display:flex;align-items:center;height:104px;margin-top:2px}
+.duct button{flex:1 1 0;min-width:34px;height:100%;border:0;background:none;padding:0;display:grid;grid-template-rows:18px 1fr 18px;font-size:12px;color:var(--ink2)}
+.duct button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.duct .tube{align-self:center;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 45%,#0b1728),color-mix(in srgb,var(--c) 88%,#fff) 34%,color-mix(in srgb,var(--c) 55%,#0b1728));border-right:2px solid #0b1728;transition:height .25s}
+.duct button:hover .tube{filter:brightness(1.18)}
+.duct button[aria-pressed=true]{color:#fff;font-weight:700}
+.duct button[aria-pressed=true] .tube{box-shadow:0 0 0 2px #fff}
+.duct .gap{flex:0 0 26px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink2)}
+.legend .dot{margin-right:5px;width:8px;height:8px}
+.panel{display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden}
+.tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:11px 14px;border-bottom:1px solid var(--line)}
+.tools .sp{flex:1}
+.sel{background:rgba(160,190,235,.11);border:1px solid var(--line);border-radius:11px;padding:8px 10px;font-weight:600;font-size:13.5px}
+.sel option{background:#14233b}
+.goal{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+.scroll{overflow:auto;flex:1;min-height:0;scrollbar-color:#4a5d7d transparent}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;z-index:2;background:#18273f;color:var(--ink2);font-weight:600;font-size:12px;line-height:1.25;padding:7px 5px;text-align:right;border-bottom:1px solid var(--line);white-space:pre-line;vertical-align:bottom}
+thead tr.g th{height:27px;padding:5px 7px;text-align:left;color:#dce8fa;border-bottom:0;white-space:nowrap}
+thead tr.g+tr th{top:27px}
+td{padding:4px 5px;text-align:right;border-bottom:1px solid rgba(160,190,235,.08);white-space:nowrap;height:38px}
+.l{text-align:left!important}
+.bl{border-left:1px solid var(--line)}
+tbody tr:hover td{background:rgba(120,160,230,.07)}
+tbody tr.on td{background:rgba(42,109,218,.24)}
+.in::placeholder{color:var(--ink3);font-style:italic;opacity:1}
+.rn{border:0;background:none;color:var(--ink3);width:30px;height:28px;border-radius:7px;padding:0}
+tr.on .rn{color:#fff;font-weight:700}
+.in{background:var(--field);border:1px solid transparent;border-radius:7px;padding:4px 6px;text-align:right;width:100%;min-width:0;height:29px;font-variant-numeric:tabular-nums}
+.in:hover{border-color:var(--field-line)}
+.in:focus{outline:2px solid #8cc0ff;outline-offset:0}
+.in[aria-invalid=true]{background:rgba(255,93,93,.25);border-color:var(--bad)}
+select.in{text-align:left;padding:3px 2px}
+select.in option{background:#14233b}
+.tag{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12.5px;color:color-mix(in srgb,var(--c) 70%,#fff)}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.was{color:var(--ink3)} .was.ch{color:var(--warn);font-weight:600}
+.total{font-weight:700}
+/* le total reste visible quand le tableau défile */
+#tbl th:last-child,#tbl td:last-child{position:sticky;right:0;background:#182844;border-left:1px solid var(--line);padding-right:12px}
+#tbl th:last-child{z-index:3} #tbl tbody tr.on td:last-child{background:#1e4184}
+
+/* panneau tronçon */
+.insp{padding:15px 16px;overflow:auto;display:flex;flex-direction:column;gap:13px;scrollbar-color:#4a5d7d transparent}
+.insp h2{font-size:17px}
+.insp .sec{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
+.kv{display:flex;justify-content:space-between;gap:10px} .kv span{color:var(--ink2)} .kv b{font-variant-numeric:tabular-nums;font-weight:600}
+.acc{display:grid;grid-template-columns:minmax(0,1fr) 46px 64px;gap:6px;align-items:end}
+.acc label{font-size:12px;color:var(--ink2);display:grid;gap:3px}
+.in.t{text-align:left}
+
+.steps{gap:16px} .steps>li::marker{font-weight:700;color:var(--link)} .steps ul{margin-top:6px;color:var(--ink2);gap:4px}
+.sign{font-size:11.5px;line-height:1.45;color:var(--ink2)} .sign b{color:var(--ink)}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+/* poignées pour étirer le tableau */
+.grip{flex:none;border:0;background:none;padding:0;display:grid;place-items:center;touch-action:none}
+.grip::before{content:"";background:rgba(160,190,235,.35);border-radius:9px}
+.grip:hover::before,.grip:focus-visible::before{background:var(--link)}
+.grip.h{height:14px;margin:-14px 0;cursor:ns-resize;position:relative;z-index:4} .grip.h::before{width:54px;height:5px}
+.grip.v{width:14px;margin:0 -14px;cursor:ew-resize;position:relative;z-index:4} .grip.v::before{width:5px;height:54px}
+.work{grid-template-columns:minmax(0,1fr) 0 var(--iw,284px)}
+.big .kpis,.big .run,.big .insp,.big .grip{display:none} .big .work{grid-template-columns:minmax(0,1fr)}
+.in.miss{border-color:var(--warn)}
+.hint{color:#ffd27a;font-size:12.5px}
+.notes{padding:11px 16px;display:flex;gap:14px;align-items:center;flex:none} .notes ul{flex:1;font-size:13px}
+
+/* autres écrans */
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+.box{padding:18px 20px;display:grid;gap:14px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:rgba(160,190,235,.06);border-radius:13px;padding:12px 14px}
+.syslist{display:grid;gap:8px;max-height:calc(100vh - 290px);overflow:auto;scrollbar-color:#4a5d7d transparent}
+.opt:hover{background:rgba(160,190,235,.13)}
+.opt[aria-pressed=true]{border-color:#5a9cff;background:rgba(42,109,218,.3)}
+.opt div{min-width:0} .opt .r{margin-left:auto;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.f{display:grid;gap:5px;font-size:13px;color:var(--ink2)} .f .in{height:36px;font-size:14px}
+.frow{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px}
+.msg{display:flex;gap:10px;align-items:flex-start;font-size:13.5px} .msg .dot{margin:6px 0 0}
+.empty{padding:34px;text-align:center;color:var(--ink2)}
+.over{color:#ff9d9d;font-weight:600} details summary{cursor:pointer;color:var(--link)} details p{margin:8px 0 0}
+input[type=checkbox]{width:17px;height:17px;accent-color:#3a82f5}
+pre{margin:0;font:12.5px/1.6 Consolas,monospace;background:rgba(8,18,34,.55);border:1px solid var(--line);border-radius:12px;padding:13px;overflow:auto}
+kbd{font:12px Consolas,monospace;background:rgba(160,190,235,.16);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+ol,ul{margin:0;padding-left:20px;display:grid;gap:7px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1b3358;border:1px solid #4a7fcf;border-radius:13px;padding:11px 18px;display:flex;gap:14px;align-items:center;box-shadow:0 12px 34px rgba(0,0,0,.45);z-index:9;max-width:90vw}
+.toast:empty{display:none}
+
+/* note de calcul */
+.paper{background:#fff;color:#111c2e;border-radius:6px;padding:24px 26px;color-scheme:light}
+.paper h3{margin:0 0 12px;text-align:center;font-size:17px}
+.paper .meta{display:grid;grid-template-columns:1fr 1fr;gap:3px 30px;font-size:12px;margin-bottom:12px}
+.paper .wrap{overflow:auto}
+.paper table{border-collapse:collapse}
+.paper th,.paper td{position:static;background:none!important;color:#111c2e;border:1px solid #b8c4d6;padding:4px 5px;height:auto;font-size:10.5px}
+.paper thead th{background:#e8eff9!important}
+.paper footer{display:flex;justify-content:space-between;font-size:11px;margin-top:14px;color:#46566f}
+@page{size:A4 landscape;margin:8mm}
+@media print{
+  html,body{height:auto;overflow:visible;background:#fff}
+  body::before,.side,.top,.headrow,.toast{display:none!important}
+  .app,.main,.view{display:block;padding:0;overflow:visible;height:auto} .paper{padding:0} .paper .wrap{overflow:visible} .paper th,.paper td{font-size:7px;padding:2px}
+}
+@media(max-width:1240px){
+  .app{grid-template-columns:66px minmax(0,1fr)} .brand div,.nav span,.nav i,.foot{display:none} .side{padding:14px 9px} .brand{padding:0 5px 16px}
+  .work{grid-template-columns:minmax(0,1fr);height:auto} .panel{min-height:var(--th,420px);max-height:var(--th,none)} .insp{overflow:visible} .grip.v{display:none}
+}
+@media(max-width:820px){.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:minmax(0,1fr)}.top{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side glass" id="side"></aside>
+  <div class="main">
+    <header class="top glass" id="top"></header>
+    <main class="view" id="view"></main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script id="calc">
+/* ---- Moteur : mêmes formules que l'ETD AER LOG 0230 v6 ---- */
+const lg = Math.log10, PI = Math.PI;
+const LEVELS = ['<= ISO 30', '<= ISO 40', '<= indus', '> indus'];
+const rhoAir = t => 0.029 / 8.314 * 1.01325 * 100000 / (273 + t);
+// macro VBA ns(D, v)
+function ns(D, v) {
+  if (D <= 165 ? v <= 3 : D <= 400 ? v <= 5.2 * lg(D) - 8.53 : D <= 710 ? v <= 8.03 * lg(D) - 15.88 : v <= 6.86 * lg(D) - 12.56) return LEVELS[0];
+  if (D <= 180 ? v <= 3.6 : D <= 405 ? v <= 6.82 * lg(D) - 11.81 : D <= 760 ? v <= 10.98 * lg(D) - 22.62 : v <= 9.67 * lg(D) - 18.85) return LEVELS[1];
+  if (D <= 170 ? v <= 4.3 : D <= 360 ? v <= 8.29 * lg(D) - 14.18 : D <= 710 ? v <= 13.56 * lg(D) - 27.67 : v <= 13.17 * lg(D) - 26.75) return LEVELS[2];
+  return LEVELS[3];
+}
+// macro VBA Calc_Objectif_NS
+const DN = [80, 100, 125, 160, 200, 250, 315, 355, 400, 450, 500, 560, 630, 710, 800, 900, 1000];
+function objectif(Q, b, goal) {
+  const ok = D => LEVELS.indexOf(ns(D, Q / 3600 / (PI * (D / 1000) ** 2 / 4))) <= LEVELS.indexOf(goal);
+  if (!b) { let D = 2; while (!ok(D)) D++; return DN.find(n => D <= n * 1.015) || D; }
+  const eq = a => ((2 * a * b / (a + b)) ** 1.22 * (4 * a * b / PI) ** 1.82) ** (1 / 4.86);
+  let a = 2; while (a < 20000 && !ok(eq(a))) a++;   // borne : évite la boucle sans fin si b est trop petit
+  return a < 20000 ? Math.floor(a / 50 + 0.999) * 50 : null;
+}
+const n0 = x => (x > 0 ? x : 0);
+const isBlank = r => !r.q && !r.a && !r.b && !r.l && !r.rep;
+function calc(rows, h, mode) {
+  const rho = rhoAir(h.temp); let cl = 0, cs = 0, ct = 0;
+  return rows.map(r => {
+    if (isBlank(r)) { cl = cs = ct = 0; return { blank: true }; }
+    const q = n0(r.q), a = n0(r.a), b = n0(r.b);
+    const G = a ? (b ? 2 * a * b / (a + b) : a) : 0;
+    const V = G ? (b ? q / 3600 / (a * b) * 1e6 : q / 3600 * 4 / PI / (G * .001) ** 2) : 0;
+    const rough = e => 1000 * rho * V ** 2 / 20 / G / (1.14 - 2 * lg(e / G)) ** 2;
+    const lin = !G ? 0 : r.ty === 'A' ? 5.32 * rho * V ** 1.85 / G ** 1.25 : rough(r.ty === 'M1' ? h.m1 : h.m2);
+    const H = lin > 0 ? (5.32 * rho / lin * (1e6 * q / 900 / PI) ** 1.85) ** (1 / 4.95) : 0;
+    const level = r.ty === 'A' && H ? ns(H, q / 3600 / PI / (H / 1000) ** 2 * 4) : '';
+    const sec = n0(r.l) * lin, dyn = rho * V ** 2 / 20;
+    const sing = n0(r.n1) * n0(r.k1) * dyn + n0(r.n2) * n0(r.p2) + n0(r.n3) * (mode === 'leq' ? n0(r.e3) * lin : n0(r.k3) * dyn) + n0(r.di);
+    const z = q ? Math.sqrt(0.0001598 * n0(r.di) * G ** 4 / rho / q ** 2) : 0;
+    const dd = n0(r.di) ? Math.sqrt(3 + 4 * z + Math.sqrt(1 + 8 * (1 + z) * z)) / 2 / (1 + z) * G : 0;
+    cl += sec; cs += sing; ct += sec + sing;
+    return { qs: q / 3600, G, H, V, level, lin, sec, cl, dyn, dd, sing, cs, ct };
+  });
+}
+/* Contrôle : valeurs enregistrées dans le classeur Excel */
+(function check() {
+  const h = { temp: 20, m1: 3, m2: 1 }, near = (x, y, m) => console.assert(Math.abs(x - y) <= 1e-6 * Math.abs(y), 'Écart avec Excel : ' + m, x, y);
+  const A = calc([{ rep: 'x', ty: 'A', q: 2060, a: 450, b: 300, l: .4 }], h, 'leq')[0];
+  near(A.H, 400.07115110364356, 'D eq'); near(A.V, 4.238683127572016, 'V'); near(A.lin, .059203548191441094, 'lin'); console.assert(A.level === LEVELS[0]);
+  const B = calc([{ ty: 'M1', q: 3300, a: 800, b: 250, l: 100 }, { ty: 'M2', q: 3300, a: 460, l: 2 }, { ty: 'A', q: 3300, a: 800, b: 250, l: 12 }], h, 'ksi');
+  near(B[0].lin, .11630483379236523, 'M1'); near(B[1].lin, .0954233358780838, 'M2'); near(B[2].ct, 12.586269666455935, 'cumul');
+})();
+</script>
+
+<script>
+/* ---- Données de démonstration ---- */
+const R = (rep, ty, q, a, b, l, ids, x = {}) => ({ rep, ty, q, a, b, l, ids: Array.from({ length: ids }, (_, i) => rep + i), rv: { a, b }, go: true, tn: '', t1: '', n1: null, k1: null, t2: '', n2: null, p2: null, t3: '', n3: null, e3: null, k3: null, di: null, ...x });
+const demo = () => [
+  R('GM1', 'M2', 3300, 600, 400, 4, 1, { t1: 'Prise d\'air', n1: 1, k1: .5 }),
+  R('SOUF1', 'A', 3300, 800, 250, 6.2, 3, { t2: 'Registre', n2: 1, p2: 1.2 }),
+  R('SOUF2', 'A', 2060, 450, 200, 8.4, 4, { t1: 'Té direct', n1: 1, k1: .35, t3: 'Coude 90°', n3: 2, e3: 3.5, k3: .3 }),
+  R('SOUF3', 'A', 1600, 355, null, 5.5, 2, { t3: 'Réduction', n3: 1, e3: 1.2, k3: .1 }),
+  R('SOUF4', 'A', 1200, 315, null, 7, 3, { t3: 'Coude 90°', n3: 1, e3: 4, k3: .3 }),
+  R('SOUF5', 'A', 800, 250, null, 4.8, 2, { di: 1.5 }),
+  R('SOUF6', 'A', 400, 200, null, 6, 2, { t3: 'Coude 90°', n3: 1, e3: 2.2, k3: .35 }),
+  R('SOUF7', 'A', 200, 160, null, 3.2, 2, { t2: 'Diffuseur', n2: 1, p2: 2.5 }),
+];
+const live = !!window.chrome?.webview;
+const S = { doc: null, systems: null, report: null, notes: [], big: false, iw: 284, wh: 0, lang: 'fr', scr: live ? 'net' : 'dim', mode: 'leq', goal: '<= ISO 30', full: false, from: 2, to: 2, anchor: 2, rows: live ? [] : demo(), sys: 0, path: 3,
+  split: true, ksi: {}, sim: { crit: 'v', v: 5, j: .1, h: null }, ko: null, affaire: live ? '' : 'Bords de Marne', reseau: live ? '' : 'CTA 01 · Soufflage', h: { temp: 20, m1: 3, m2: 1, l1: 'Béton brut', l2: 'Béton lisse' }, map: {} };
+if (live) S.from = S.to = S.anchor = 0;
+const ROUGH = [[3, 'Maçonnerie brute', 'Rough masonry'], [1, 'Maçonnerie lisse', 'Smooth masonry'], [.9, 'Fibre de verre', 'Fibreglass'], [.8, 'Plâtre', 'Plaster'], [.35, 'Bois lisse', 'Smooth wood'], [.002, 'Plastique', 'Plastic']];
+const COL = { '<= ISO 30': 'var(--ok)', '<= ISO 40': 'var(--cyan)', '<= indus': 'var(--warn)', '> indus': 'var(--bad)', '': '#7f93b3' };
+const TEXT = new Set(['rep', 't1', 't2', 't3', 'ty']);
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const T = (f, e) => S.lang === 'fr' ? f : e;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const N = (x, d = 0) => x ? x.toLocaleString(S.lang === 'fr' ? 'fr-FR' : 'en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }) : '';
+const show = v => v == null ? '' : String(v).replace('.', S.lang === 'fr' ? ',' : '.');
+const lvl = l => l.replace('<=', '≤');
+const size = (a, b) => a ? (b ? `${show(a)} × ${show(b)}` : `Ø ${show(a)}`) : '—';
+const changed = r => r.ids.length > 0 && ((r.a || 0) !== (r.rv.a || 0) || (r.b || 0) !== (r.rv.b || 0));
+const loud = o => o.level && LEVELS.indexOf(o.level) > LEVELS.indexOf(S.goal);
+// accessoire nommé sans valeur : il compte pour zéro
+// ksi de base, valeurs courantes de la littérature : à valider par le bureau d'études. S.ksi garde les valeurs changées.
+const KSI = { 'Coude 90°': .3, 'Coude 60°': .22, 'Coude 45°': .15, 'Coude 30°': .1, 'Té passage': .2, 'Té dérivation': 1, 'Croix passage': .2, 'Croix dérivation': 1, 'Piquage': 1, 'Réduction': .1, 'Élargissement': .25, 'Dévoiement': .3 };
+const KSI_EN = ['Elbow 90°', 'Elbow 60°', 'Elbow 45°', 'Elbow 30°', 'Tee, straight', 'Tee, branch', 'Cross, straight', 'Cross, branch', 'Tap', 'Reducer', 'Enlargement', 'Offset'];
+const ksiOf = name => { // un coude d'un autre angle prend la valeur de l'angle supérieur du tableau
+  const e = /^Coude (\d+)°$/.exec(name), k = e ? `Coude ${[30, 45, 60].find(x => +e[1] <= x) || 90}°` : name;
+  return (k in S.ksi ? S.ksi[k] : KSI[k]) ?? null;
+};
+const base = text => text.split(' + ').reduce((t, x) => { const m = /^(\d+) × (.+)$/.exec(x), k = ksiOf(m ? m[2] : x.trim()); return t == null || k == null ? null : t + (m ? +m[1] : 1) * k; }, 0);
+const VAL = ['k1', 'p2', 'e3', 'k3'];
+// ligne du calcul : une case vide prend la valeur de base de son accessoire
+function full(r) {
+  const x = { ...r };
+  if (r.t1) x.k1 ??= base(r.t1);
+  if (r.t2 === 'Bouche') x.p2 ??= S.ksi.Bouche ?? null;
+  if (r.t3) { const k = base(r.t3); x.k3 ??= k; if (x.e3 == null && k != null) { const o = calc([{ ...r, l: 1 }], S.h, 'ksi')[0]; x.e3 = o.lin ? k * o.dyn / o.lin : null; } }
+  return x;
+}
+const based = r => { const x = full(r); return VAL.filter(f => r[f] == null && x[f] != null); };
+const PAIR = () => [['t1', 'n1', 'k1'], ['t2', 'n2', 'p2'], ['t3', 'n3', S.mode === 'leq' ? 'e3' : 'k3']];
+const missing = r0 => { const r = full(r0); return PAIR().filter(([t, n, v]) => r[t] && (r[v] == null || r[n] == null)).flatMap(([, n, v]) => [n, v].filter(f => r[f] == null)); };
+// gaine avec piquages : une section par ligne si une réduction est permise et si le débit baisse de ligne en ligne
+const free = r => { if (!S.split || !(r.cut >= 0) || r.ids.length !== 1) return false; const g = S.rows.filter(x => x.ids.includes(r.ids[0])); return g.every((x, i) => x.cut >= 0 && (!i || (x.q <= g[i - 1].q && x.cut > g[i - 1].cut))); };
+// lignes qui partagent une gaine Revit : une seule section possible
+function mates(r) {
+  if (free(r)) return [r];
+  const g = new Set([r]); if (!r.ids.length) return [r];
+  for (let n = 0; n !== g.size;) { n = g.size; const ids = new Set([...g].flatMap(x => x.ids)); S.rows.forEach(x => { if (x.ids.some(i => ids.has(i))) g.add(x); }); }
+  return [...g];
+}
+let C = [];
+const on = r => r.on !== false;   // tronçon coché
+const ticked = () => S.rows.filter((r, i) => on(r) && !C[i]?.blank);
+const tickAll = () => `<input type="checkbox" data-onall aria-label="${T('Cocher tous les tronçons', 'Tick all sections')}">`;
+const tickOne = i => `<input type="checkbox" data-on="${i}" aria-label="${T('Dimensionner', 'Size')} ${esc(S.rows[i].rep) || i + 1}">`;
+// tailles proposées par Revit ; sans maquette, série courante
+const market = () => ({ round: S.doc?.round?.length ? S.doc.round : DN, rect: S.doc?.rect?.length ? S.doc.rect : [100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 900, 1000, 1100, 1200, 1400, 1600, 1800, 2000] });
+
+const I = { // icônes
+  sim: 'M13 3L5 14h6l-1 7 8-11h-6z', big: 'M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5', small: 'M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5', open: 'M3 6h6l2 2h10v11H3z', save: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',
+  net: 'M4 6h7v5h9M11 11v7h9M17 8l3 3-3 3M17 15l3 3-3 3', dim: 'M5 3h14v18H5zM8 7h8M8 11h2M14 11h2M8 15h2M14 15h2', app: 'M4 12l5 5L20 6', note: 'M6 3h8l4 4v14H6zM9 12h6M9 16h6',
+  hyp: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4', help: 'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 17.5v.5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18', plus: 'M12 5v14M5 12h14', del: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',
+  goal: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6', print: 'M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z', pick: 'M5 3l14 8-6 2-3 6z' };
+const ic = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[k]}"/></svg>`;
+const ghost = (i, f) => VAL.includes(f) && S.rows[i]?.[f] == null ? N(full(S.rows[i])[f], 2) : '';
+const inp = (i, f, label, w) => { const t = TEXT.has(f), v = S.rows[i][f]; return `<input class="in ${t ? 't' : ''}" data-k="${i}.${f}" value="${esc(t ? v : show(v))}" placeholder="${ghost(i, f)}" aria-label="${esc(label)}" ${t ? '' : 'inputmode="decimal"'} ${w ? `style="width:${w}px"` : ''} autocomplete="off">`; };
+
+const sign = () => `${T('Développé par', 'Developed by')} <b>Sanalkumar Adithyan</b><br><a href="mailto:adithyansanalkumar@derichebourg-multiservices.com">adithyansanalkumar<wbr>@derichebourg-multiservices.com</a>`;
+
+/* ---- Cadre ---- */
+function frame() {
+  const nb = S.rows.filter(changed).length;
+  const items = [['net', T('Réseau Revit', 'Revit network')], ['dim', T('Dimensionnement', 'Duct sizing')], ['sim', T('Dimensionnement simple', 'Simple sizing')], ['app', T('Appliquer à Revit', 'Apply to Revit'), nb], ['note', T('Note de calcul', 'Calculation sheet')], ['hyp', T('Hypothèses', 'Assumptions')], ['help', T('Aide', 'Help')]];
+  $('#side').innerHTML = `<div class="brand"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h23M2 19h12v13M25 4v28M14 32h11M2 8v11M30 8h4M30 13h4M30 18h4"/></svg><div><b>DIM Aérau</b><span class="small muted">${T('Dimensionnement', 'Duct sizing')}</span></div></div>
+  <nav class="nav" aria-label="Navigation">${items.map(([k, l, n]) => `<button data-act="go" data-v="${k}" title="${l}" ${S.scr === k ? 'aria-current="page"' : ''}>${ic(k)}<span>${l}</span>${n ? `<i>${n}</i>` : ''}</button>`).join('')}</nav>
+  <div class="foot small"><div><span class="dot" style="--c:${S.doc ? 'var(--ok)' : 'var(--ink3)'}"></span><b>${S.doc ? 'Revit ' + esc(S.doc.version) : T('Démonstration', 'Demo')}</b></div></div>`;
+}
+function header() {
+  $('#top').innerHTML = `<label style="flex:1">${T('Affaire', 'Project')}<input data-s="affaire" value="${esc(S.affaire)}"></label><label style="flex:1">${T('Réseau', 'Network')}<input data-s="reseau" value="${esc(S.reseau)}"></label>
+  ${live ? `<span class="chip" title="${esc(S.doc?.title)}"><span class="dot" style="--c:${S.doc ? 'var(--ok)' : 'var(--warn)'}"></span><span class="cut">${S.doc ? esc(S.doc.title) : T('Aucune maquette', 'No model')}</span></span><button class="btn" data-act="open">${ic('open')}${T('Ouvrir', 'Open')}</button><button class="btn" data-act="save">${ic('save')}${T('Enregistrer', 'Save')}</button>` : ''}
+  <div class="seg" role="group" aria-label="${T('Langue', 'Language')}">${['fr', 'en'].map(l => `<button data-act="lang" data-v="${l}" aria-pressed="${S.lang === l}">${l.toUpperCase()}</button>`).join('')}</div>`;
+}
+
+/* ---- Dimensionnement ---- */
+// [groupe, titre, champ saisi | fonction de calcul, options]
+function cols() {
+  const q = T('Nbre', 'Qty'), ty = T('Type access.', 'Access. type'), third = S.mode === 'leq' ? [T('L. éq.\nm', 'Eq. L.\nm'), 'e3'] : ['ksi (1)', 'k3'];
+  return [
+    ['d', T('Repère\ntronçon', 'Section\nname'), 'rep', { w: 70, t: 1 }], ['d', 'Type\nA/M', 'ty', { t: 1 }], ['d', T('Débit Q\nm³/h', 'Air flow\nm³/h'), 'q', { w: 54 }],
+    ['d', T('Débit Q\nm³/s', 'Air flow\nm³/s'), o => N(o.qs, 2), { full: 1 }],
+    ['d', T('a\u00a0ou\u00a0D\nmm', 'a\u00a0or\u00a0D\nmm'), 'a', { w: 48 }], ['d', 'b\nmm', 'b', { w: 44 }],
+    ['d', T('Dans Revit\nmm', 'In Revit\nmm'), (o, r) => `<span class="was ${changed(r) ? 'ch' : ''}">${r.ids.length ? size(r.rv.a, r.rv.b) : T('non lié', 'not linked')}</span>`, { revit: 1 }],
+    ['d', T('D éq.\nmm', 'Eq. D\nmm'), o => N(o.H), { full: 1 }], ['d', T('Long.\nm', 'Length\nm'), 'l', { w: 42 }],
+    ['d', T('Vitesse\nm/s', 'Speed\nm/s'), o => N(o.V, 2)], ['d', T('Niveau\nsonore', 'Sound\nlevel'), o => o.level ? `<span class="tag" style="--c:${COL[o.level]}">${esc(lvl(o.level))}</span>` : '', { t: 1 }],
+    ['f', 'ΔP lin.\ndaPa/m', o => N(o.lin, 3)], ['f', 'ΔP section\ndaPa', o => N(o.sec, 2)], ['f', 'Σ ΔP lin.\ndaPa', o => N(o.cl, 2), { full: 1 }],
+    ['s', 'ρ.V²/20\ndaPa', o => N(o.dyn, 2), { full: 1 }], ['s', ty, 't1', { w: 92, t: 1, full: 1 }], ['s', q, 'n1', { w: 40, full: 1 }], ['s', 'ksi (1)', 'k1', { w: 48, full: 1 }],
+    ['s', ty, 't2', { w: 92, t: 1, full: 1 }], ['s', q, 'n2', { w: 40, full: 1 }], ['s', 'ΔP\ndaPa', 'p2', { w: 48, full: 1 }],
+    ['s', ty, 't3', { w: 92, t: 1, full: 1 }], ['s', q, 'n3', { w: 40, full: 1 }], ['s', ...third, { w: 48, full: 1 }],
+    ['s', T('ΔP diaph.\ndaPa', 'ΔP orifice\ndaPa'), 'di', { w: 50, full: 1 }], ['s', T('d diaph.\nmm', 'Orifice d\nmm'), o => N(o.dd), { full: 1 }],
+    ['s', T('ΔP singul.\ndaPa', 'ΔP sing.\ndaPa'), o => N(o.sing, 2)], ['s', 'Σ ΔP sing.\ndaPa', o => N(o.cs, 2), { full: 1 }],
+    ['t', 'Σ ΔP\ndaPa', o => `<span class="total">${N(o.ct, 2)}</span>`]
+  ].map(([g, title, f, o = {}], id) => ({ id, g, title, f, ...o }));
+}
+function table() {
+  const cs = cols().filter(c => S.full || !c.full), G = { d: T('Conduit', 'Duct'), f: T('Frottement', 'Friction'), s: T('Pertes singulières', 'Singular losses'), t: 'Total' };
+  const cls = cs.map((c, i) => (c.t ? 'l' : '') + (i && cs[i - 1].g !== c.g ? ' bl' : ''));
+  return `<table><thead><tr class="g"><th colspan="2"></th>${Object.keys(G).map((g, i) => `<th class="${i ? 'bl' : ''}" colspan="${cs.filter(c => c.g === g).length}">${G[g]}</th>`).join('')}</tr>
+  <tr><th>${tickAll()}</th><th></th>${cs.map((c, i) => `<th class="${cls[i]}">${c.title}</th>`).join('')}</tr></thead><tbody>
+  ${S.rows.map((r, i) => `<tr data-r="${i}"><td>${C[i]?.blank ? '' : tickOne(i)}</td><td><button class="rn" data-act="row" data-v="${i}" aria-label="${T('Sélectionner la ligne', 'Select row')} ${i + 1}">${i + 1}</button></td>${cs.map((c, j) => {
+    const la = c.title.replace('\n', ' ') + ' ' + (i + 1);
+    if (c.f === 'ty') return `<td class="${cls[j]}"><select class="in" data-k="${i}.ty" aria-label="${la}" style="width:54px">${['A', 'M1', 'M2'].map(x => `<option ${r.ty === x ? 'selected' : ''}>${x}</option>`).join('')}</select></td>`;
+    if (typeof c.f === 'string') return `<td class="${cls[j]}">${inp(i, c.f, la, c.w)}</td>`;
+    return `<td class="${cls[j]}" data-o="${c.id}"></td>`;
+  }).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function inspector() {
+  const i = S.from, r = S.rows[i]; if (!r) return `<p class="muted">${T('Aucun tronçon. Clique sur Insérer.', 'No section. Click Insert.')}</p>`;
+  const line = (n, f, l) => `<div class="acc"><label>${T('Accessoire', 'Accessory')} ${n}${inp(i, 't' + n, `${T('Accessoire', 'Accessory')} ${n}`)}</label><label>${T('Nbre', 'Qty')}${inp(i, 'n' + n, T('Nombre', 'Quantity'))}</label><label>${l}${inp(i, f, l)}</label></div>`;
+  return `<div><h2>${esc(r.rep) || T('Ligne ', 'Row ') + (i + 1)}</h2><p class="small muted">${r.ids.length ? `${r.ids.length} ${T('gaine(s) liée(s) dans Revit', 'linked duct(s) in Revit')}${r.tn ? ' · ' + esc(r.tn) : ''}` : T('Ligne saisie à la main, non liée à Revit', 'Manual row, not linked to Revit')}</p></div>
+  <button class="btn" data-act="${r.ids.length ? 'show' : 'link'}">${ic(r.ids.length ? 'eye' : 'pick')}${r.ids.length ? T('Montrer dans Revit', 'Show in Revit') : T('Lier à la sélection Revit', 'Link to Revit selection')}</button>
+  <div class="sec"><h2 style="font-size:14px">${T('Pertes de charge singulières', 'Singular pressure losses')}</h2>${line(1, 'k1', 'ksi (1)')}${line(2, 'p2', 'ΔP daPa')}${S.mode === 'leq' ? line(3, 'e3', T('L. éq. m', 'Eq. L. m')) : line(3, 'k3', 'ksi (1)')}
+   <div class="acc" style="grid-template-columns:1fr 1fr"><label>${T('ΔP diaphragme daPa', 'Orifice ΔP daPa')}${inp(i, 'di', T('ΔP diaphragme', 'Orifice ΔP'))}</label><div><span class="small muted">${T('d diaphragme', 'Orifice d')}</span><br><b style="line-height:29px" id="dd"></b></div></div>
+   <p class="hint" id="miss"></p><p class="small muted">(1) ${T('ksi : utiliser le formulaire ETD AER LOG 1230.', 'ksi: use form ETD AER LOG 1230.')}</p></div>
+  <div class="sec" id="bal"></div>`;
+}
+function balance() {
+  const o = C[S.from]; if (!o || !$('#bal')) return;
+  const kv = (l, v, u) => `<div class="kv"><span>${l}</span><b>${v || '0'} ${u}</b></div>`;
+  $('#bal').innerHTML = kv(T('Débit', 'Air flow'), N(o.qs, 3), 'm³/s') + kv(T('D équivalent', 'Equivalent D'), N(o.H), 'mm') + kv('ρ.V²/20', N(o.dyn, 2), 'daPa') + kv(T('Frottement', 'Friction'), N(o.sec, 2), 'daPa') + kv(T('Singulières', 'Singular'), N(o.sing, 2), 'daPa') + kv(T('Cumul jusqu\'ici', 'Cumulative so far'), N(o.ct, 2), 'daPa');
+  $('#dd').textContent = o.dd ? N(o.dd) + ' mm' : '—';
+  $('#miss').textContent = missing(S.rows[S.from]).length ? T('Accessoire sans valeur : il compte pour zéro.', 'Accessory with no value: it counts as zero.') : PAIR().some(([, , v]) => based(S.rows[S.from]).includes(v)) ? T('Valeur grise : valeur de base, à valider.', 'Grey value: base value, to validate.') : mates(S.rows[S.from]).length > 1 ? T('Gaine commune à plusieurs lignes : a et b changent ensemble.', 'Duct shared by several rows: a and b change together.') : '';
+}
+function kpis() { // total du réseau qui contient la ligne sélectionnée
+  let e = S.from, s = S.from; while (C[e + 1] && !C[e + 1].blank) e++; while (s > 0 && !C[s - 1].blank) s--;
+  const todo = S.rows.slice(s, e + 1).filter(r => missing(r).length).length, grp = C.slice(s, e + 1).map((o, i) => [o, S.rows[s + i]]).filter(x => !x[0].blank), last = grp.at(-1)?.[0] || {}, fast = grp.reduce((m, x) => x[0].V > (m?.[0].V || 0) ? x : m, null), nl = grp.filter(x => loud(x[0])).length;
+  const k = (c, l, v, u, s) => `<div class="kpi glass"><div class="small muted"><span class="dot" style="--c:${c}"></span>${l}</div><strong>${v}</strong><u>${u}</u><div class="small muted">${s}</div></div>`;
+  $('#kpis').innerHTML = k('var(--blue)', T('Perte de charge totale', 'Total pressure loss'), N(last.ct, 2) || '0', 'daPa', `${N((last.ct || 0) * 10) || 0} Pa`) +
+    k('var(--violet)', T('Dont pertes singulières', 'Of which singular'), N(last.cs, 2) || '0', 'daPa', todo ? `<span class="hint">${todo} ${T('tronçon(s) avec une valeur absente', 'section(s) with a missing value')}</span>` : `${T('Frottement', 'Friction')} ${N(last.cl, 2) || 0} daPa`) +
+    k('var(--cyan)', T('Vitesse maximale', 'Highest speed'), fast ? N(fast[0].V, 2) : '0', 'm/s', fast ? esc(fast[1].rep) : '') +
+    k(nl ? 'var(--warn)' : 'var(--ok)', T('Hors objectif sonore', 'Above sound target'), nl, T(nl > 1 ? 'tronçons' : 'tronçon', nl === 1 ? 'section' : 'sections'), T('Objectif ', 'Target ') + lvl(S.goal));
+}
+function duct() {
+  const mx = Math.max(1, ...C.map(o => o.H || 0));
+  $('#duct').innerHTML = S.rows.map((r, i) => C[i].blank ? '<span class="gap"></span>' : `<button data-act="row" data-v="${i}" aria-pressed="${i === S.from}" style="--c:${COL[C[i].level]};flex-grow:${Math.sqrt(Math.max(1, r.l || 1)).toFixed(2)}" title="${esc(r.rep)} · ${size(r.a, r.b)} · ${N(C[i].V, 2)} m/s"><span>${esc(r.rep) || i + 1}</span><div class="tube" style="height:${Math.max(8, C[i].H / mx * 62).toFixed(0)}px"></div><span>${size(r.a, r.b)}</span></button>`).join('');
+}
+function dim() {
+  return `${S.notes.length ? `<div class="notes glass"><span class="dot" style="--c:var(--warn)"></span><ul>${S.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul><button class="txt" data-act="seen">OK</button></div>` : ''}<section class="kpis" id="kpis"></section>
+  <section class="work" id="work"><div class="left">
+    <div class="run glass"><div class="headrow"><h2>${T('Le réseau, du ventilateur au terminal', 'The network, from fan to terminal')}</h2><div class="legend">${LEVELS.map(l => `<span><span class="dot" style="--c:${COL[l]}"></span>${esc(lvl(l))}</span>`).join('')}<span><span class="dot" style="--c:${COL['']}"></span>${T('non acier', 'not steel')}</span></div></div><div class="duct" id="duct"></div></div>
+    <div class="panel glass"><div class="tools">
+      <label class="goal">${T('Objectif sonore', 'Sound target')}<select class="sel" data-s="goal">${LEVELS.slice(0, 3).map(l => `<option value="${esc(l)}" ${S.goal === l ? 'selected' : ''}>${esc(lvl(l))}</option>`).join('')}</select></label>
+      <button class="btn pri" data-act="goalall" title="${T('Calcule a ou D de tous les tronçons acier cochés', 'Computes a or D of all ticked steel sections')}">${ic('goal')}${T('Dimensionner les cochés', 'Size ticked')} (<span class="nsel"></span>)</button>
+      <button class="btn" data-act="ins" title="Ctrl+I">${ic('plus')}${T('Insérer', 'Insert')}</button><button class="btn" data-act="del" title="Ctrl+S">${ic('del')}${T('Supprimer', 'Delete')}</button>
+      <span class="sp"></span>
+      <div class="seg" role="group" aria-label="${T('Pertes singulières', 'Singular losses')}"><button data-act="mode" data-v="leq" aria-pressed="${S.mode === 'leq'}" title="${T('Feuille 1 du classeur', 'Sheet 1 of the workbook')}">${T('Longueur éq.', 'Eq. length')}</button><button data-act="mode" data-v="ksi" aria-pressed="${S.mode === 'ksi'}" title="${T('Feuille 2 du classeur', 'Sheet 2 of the workbook')}">ksi</button></div>
+      <button class="btn" data-act="full">${S.full ? T('Colonnes utiles', 'Main columns') : T('Toutes les colonnes', 'All columns')}</button>
+      <button class="btn" data-act="big" aria-pressed="${S.big}" title="${T('Le tableau prend toute la fenêtre', 'The table fills the window')}">${ic(S.big ? 'small' : 'big')}${S.big ? T('Réduire', 'Reduce') : T('Agrandir', 'Enlarge')}</button></div>
+      <div class="scroll" id="tbl">${table()}</div></div>
+  </div><button class="grip v" data-grip="v" aria-label="${T('Étirer le tableau en largeur', 'Resize the table width')}" title="${T('Glisse pour élargir le tableau', 'Drag to widen the table')}"></button><aside class="insp glass" id="insp">${inspector()}</aside></section>
+  <button class="grip h" data-grip="h" aria-label="${T('Étirer le tableau en hauteur', 'Resize the table height')}" title="${T('Glisse pour agrandir le tableau. Double-clic : taille normale.', 'Drag to enlarge the table. Double-click: normal size.')}"></button>`;
+}
+// met à jour les résultats sans toucher au champ en cours de saisie
+function refresh() {
+  autosave();
+  C = calc(S.rows.map(full), S.h, S.mode); frame(); ticks();
+  if (S.scr !== 'dim') return;
+  const cs = cols();
+  $$('#tbl tr[data-r]').forEach(tr => { const i = +tr.dataset.r; tr.classList.toggle('on', i >= S.from && i <= S.to); tr.querySelectorAll('[data-o]').forEach(td => td.innerHTML = C[i].blank ? '' : cs[td.dataset.o].f(C[i], S.rows[i])); });
+  $$('input[data-k]').forEach(el => { if (el === document.activeElement) return; const [i, f] = el.dataset.k.split('.'), v = S.rows[i]?.[f]; el.value = TEXT.has(f) ? v ?? '' : show(v); el.removeAttribute('aria-invalid'); });
+  const ms = S.rows.map(missing); $$('input[data-k]').forEach(el => { const [i, f] = el.dataset.k.split('.'); el.classList.toggle('miss', !!ms[i]?.includes(f)); if (VAL.includes(f)) el.placeholder = ghost(i, f); });
+  kpis(); duct(); balance();
+}
+function ticks() {
+  const all = S.rows.filter((r, i) => !C[i].blank), n = ticked().length;
+  $$('[data-on]').forEach(el => { el.checked = on(S.rows[el.dataset.on]); });
+  $$('[data-onall]').forEach(el => { el.checked = n > 0 && n === all.length; el.indeterminate = n > 0 && n < all.length; });
+  $$('.nsel').forEach(el => { el.textContent = n; });
+}
+function select(i, ext) {
+  if (!ext) S.anchor = i;
+  S.from = Math.min(i, S.anchor); S.to = Math.max(i, S.anchor);
+  $('#insp').innerHTML = inspector(); refresh();
+}
+
+const splitBox = () => S.rows.some(r => r.cut >= 0) ? `<label class="msg"><input type="checkbox" data-split ${S.split ? 'checked' : ''} style="flex:none"><span>${T('Gaine avec piquages : couper la gaine et poser une réduction après le piquage quand la section change.', 'Duct with taps: split the duct and place a reducer after the tap when the size changes.')}</span></label>` : '';
+/* ---- Dimensionnement simple ---- */
+const lim = { v: () => S.sim.crit !== 'j', j: () => S.sim.crit !== 'v' };
+const within = o => (!lim.v() || o.V <= S.sim.v + 1e-9) && (!lim.j() || o.lin <= S.sim.j + 1e-9);
+// plus petite taille du marché qui respecte la limite ; null si aucune
+function smallest(r, q) {
+  const m = market(), ok = (a, b) => within(calc([{ ...r, q, a, b, l: 1 }], S.h, S.mode)[0]);
+  if (!r.b) { const a = m.round.find(a => ok(a, null)); return a ? { a, b: null } : null; }
+  if (!S.sim.h) { const b = m.rect.find(x => x >= r.b) || r.b, a = m.rect.find(a => ok(a, b)); return a ? { a, b } : null; }
+  let best = null;   // hauteur libre : la plus petite surface, largeur ≤ 4 × hauteur
+  for (const b of m.rect) if (b <= S.sim.h) { const a = m.rect.find(a => a >= b && a <= 4 * b && ok(a, b)); if (a && (!best || a * b <= best.a * best.b)) best = { a, b }; }
+  return best;
+}
+function sim() {
+  const m = market(), crit = [['v', T('Vitesse maximale', 'Maximum speed')], ['j', T('Perte de charge maximale', 'Maximum pressure loss')], ['vj', T('Les deux', 'Both')]];
+  const field = (k, l) => `<label class="f">${l}<input class="in" data-sim="${k}" value="${show(S.sim[k])}" inputmode="decimal" autocomplete="off"></label>`;
+  const rows = S.rows.map((r, i) => [r, i]).filter(x => !C[x[1]].blank), bad = o => o.V > 0 && !within(o), c = (o, t, x) => `<td class="${x ? 'over' : ''}">${t}</td>`;
+  return `<div class="headrow"><div><h1>${T('Dimensionnement simple', 'Simple sizing')}</h1><p class="muted">${T('Donne une limite. Le module choisit la plus petite taille de Revit qui la respecte.', 'Give a limit. The add-in chooses the smallest Revit size that meets it.')}</p></div></div>
+  <div class="grid2"><div class="glass panel">${rows.length ? `<div class="scroll"><table><thead><tr><th>${tickAll()}</th><th class="l">${T('Repère', 'Section')}</th><th>${T('Débit m³/h', 'Air flow m³/h')}</th><th class="l">${T('Dans Revit', 'In Revit')}</th><th class="l">${T('Section calculée', 'Calculated size')}</th><th>${T('Vitesse m/s', 'Speed m/s')}</th><th>${T('ΔP lin. daPa/m', 'ΔP lin. daPa/m')}</th></tr></thead><tbody>
+  ${rows.map(([r, i]) => `<tr><td>${tickOne(i)}</td><td class="l"><b>${esc(r.rep) || i + 1}</b></td><td>${N(r.q) || `<span class="hint">${T('absent', 'missing')}</span>`}</td><td class="l was">${r.ids.length ? size(r.rv.a, r.rv.b) : T('non lié', 'not linked')}</td><td class="l was ${changed(r) ? 'ch' : ''}">${size(r.a, r.b)}</td>${c(C[i], N(C[i].V, 2), lim.v() && C[i].V > S.sim.v + 1e-9)}${c(C[i], N(C[i].lin, 3), lim.j() && C[i].lin > S.sim.j + 1e-9)}</tr>`).join('')}</tbody></table></div>` : `<div class="empty"><p>${T('Aucun tronçon. Charge d\'abord un réseau.', 'No section. First load a network.')}</p><br><button class="btn" data-act="go" data-v="net">${T('Ouvrir Réseau Revit', 'Open Revit network')}</button></div>`}</div>
+  <div class="box glass"><h2>${T('Limite à respecter', 'Limit to meet')}</h2><div style="display:grid;gap:8px" role="group">${crit.map(([k, l]) => `<button class="opt" data-act="crit" data-v="${k}" aria-pressed="${S.sim.crit === k}"><b>${l}</b></button>`).join('')}</div>
+  ${lim.v() ? field('v', T('Vitesse maximale, m/s', 'Maximum speed, m/s')) : ''}${lim.j() ? field('j', T('Perte de charge linéaire maximale, daPa/m (0,1 daPa/m = 1 Pa/m)', 'Maximum linear pressure loss, daPa/m (0.1 daPa/m = 1 Pa/m)')) : ''}
+  ${S.rows.some(r => r.b) ? field('h', T('Gaines rectangulaires : hauteur maximale, mm. Vide = garder la hauteur actuelle.', 'Rectangular ducts: maximum height, mm. Empty = keep the current height.')) : ''}
+  ${splitBox()}
+  <button class="btn pri" data-act="simple" style="justify-self:start">${ic('sim')}${T('Dimensionner les cochés', 'Size ticked')} (<span class="nsel"></span>)</button>
+  ${S.ko ? `<div class="msg"><span class="dot" style="--c:var(--warn)"></span><span>${S.ko}</span></div>` : ''}
+  <button class="btn" data-act="go" data-v="app" style="justify-self:start" ${S.rows.some(changed) ? '' : 'disabled'}>${ic('app')}${T('Contrôler et appliquer à Revit', 'Check and apply to Revit')}</button>
+  <details class="small muted"><summary>${S.doc?.round?.length ? T('Tailles proposées par Revit', 'Sizes offered by Revit') : T('Tailles utilisées', 'Sizes used')}</summary><p><b>Ø</b> ${m.round.map(show).join(' · ')}</p><p><b>a, b</b> ${m.rect.map(show).join(' · ')}</p><p>${T('Pour changer ces listes dans Revit : Gérer > Paramètres MEP > Paramètres mécaniques > Paramètres de gaine. Ferme puis rouvre cette fenêtre.', 'To change these lists in Revit: Manage > MEP Settings > Mechanical Settings > Duct Settings. Close and reopen this window.')}</p></details></div></div>`;
+}
+
+/* ---- Autres écrans ---- */
+const SYS = [['CTA 01 · Soufflage', 3300, 45.1, 'var(--blue)', 'SOUF'], ['CTA 01 · Reprise', 3100, 38.2, 'var(--cyan)', 'REP'], ['Extraction sanitaires', 450, 21.4, 'var(--violet)', 'EXT']];
+const DEMO_TYPES = ['Gaine rectangulaire acier galvanisé', 'Gaine circulaire spiralée', 'Gaine maçonnée béton'];
+const tyOf = name => S.map[name] || (/b[ée]ton|ma[çc]on|concrete|masonry|brique/i.test(name) ? (live ? 'M1' : 'M2') : 'A');
+const KIND = { SOUF: 'var(--blue)', REP: 'var(--cyan)', EXT: 'var(--violet)', AIR: '#7f93b3' };
+const sysList = () => live ? (S.systems || []).map(s => [esc(s.name), s.q, s.l, KIND[s.kind]]) : SYS;
+const net = () => `<div class="headrow"><div><h1>${T('Choisir le réseau à dimensionner', 'Choose the network to size')}</h1><p class="muted">${T('Lecture seule. La maquette ne change pas à cette étape.', 'Read-only. The model does not change at this step.')}</p></div>${live ? `<button class="btn" data-act="refreshsys">${T('Actualiser', 'Refresh')}</button>` : ''}</div>
+<div class="grid2"><div class="box glass"><h2>${T('Réseaux de gaine trouvés dans la maquette', 'Duct systems found in the model')}</h2>${live && !S.systems ? `<p class="muted">${T('Lecture de la maquette…', 'Reading the model…')}</p>` : live && !S.systems.length ? `<p class="muted">${T('Aucun réseau de gaine dans cette maquette. Raccorde les gaines à un système aéraulique dans Revit, puis actualise.', 'No duct system in this model. Connect the ducts to a duct system in Revit, then refresh.')}</p>` : ''}<div class="syslist">${sysList().map((s, i) => `<button class="opt" data-act="sys" data-v="${i}" aria-pressed="${S.sys === i}"><span class="dot" style="--c:${s[3]}"></span><div><b>${s[0]}</b></div><div class="r"><b>${N(s[1]) || 0} m³/h</b><div class="small muted">${N(s[2], 1)} m</div></div></button>`).join('')}</div></div>
+<div class="box glass"><h2>${T('Chemin à calculer', 'Path to calculate')}</h2>${[[T('Réseau complet', 'Whole network'), T('Toutes les branches. Le chemin le plus défavorisé vient en premier, puis les autres branches.', 'All branches. The critical path comes first, then the other branches.'), 3], [T('Chemin le plus défavorisé', 'Critical path'), T('Trouvé par le module, du ventilateur au terminal.', 'Found by the add-in, from fan to terminal.')], [T('Jusqu\'à un terminal choisi', 'To a chosen terminal'), T('Clique sur une bouche ou un diffuseur dans Revit.', 'Click an air terminal in Revit.')], [T('Gaines sélectionnées', 'Selected ducts'), T('Utilise ta sélection actuelle dans Revit.', 'Uses your current Revit selection.')]].map((p, n) => [p, p[2] ?? n - 1]).map(([p, i]) => `<button class="opt" data-act="path" data-v="${i}" aria-pressed="${S.path === i}"><div><b>${p[0]}</b><div class="small muted">${p[1]}</div></div></button>`).join('')}
+<p class="small muted">${T('Le module lit le débit, les dimensions, la longueur, le type de gaine et les raccords. Les gaines qui se suivent avec le même débit et la même section font un seul tronçon. Une gaine avec des piquages a une ligne par débit.', 'The add-in reads the air flow, size, length, duct type and fittings. Consecutive ducts with the same flow and size make one section. A duct with branches has one row for each flow.')}</p>
+<button class="btn pri" data-act="load" style="justify-self:start" ${live && (S.path === 0 || S.path === 3) && !S.systems?.length ? 'disabled' : ''}>${ic('net')}${T('Charger les tronçons', 'Load sections')}</button></div></div>`;
+
+function report() {
+  const R = S.report; if (!R) return '';
+  const who = id => esc(S.rows.find(r => r.ids.includes(id))?.rep || '?'), by = {};
+  R.problems.forEach(p => { (by[p.text] ??= new Set()).add(who(p.id)); });
+  const li = (c, t) => `<div class="msg"><span class="dot" style="--c:${c}"></span><span>${t}</span></div>`;
+  return `<div class="box glass"><h2>${T('Résultat du dernier envoi', 'Result of the last run')}</h2>
+  ${R.ok ? li('var(--ok)', T(`${R.n} gaine(s) modifiée(s) dans Revit.`, `${R.n} duct(s) changed in Revit.`)) : li('var(--bad)', T('Revit a refusé. Aucune gaine n\'est modifiée. Décoche les tronçons cités ou change leur section, puis recommence.', 'Revit refused. No duct is changed. Untick the listed sections or change their size, then try again.'))}
+  ${!R.ok && R.problems.some(p => /oppos|connectivit/i.test(p.text)) ? li('var(--warn)', T('Pas assez de place : les raccords de cette taille se touchent. Éloigne les raccords dans Revit, ou choisis une section plus petite (vitesse plus grande).', 'Not enough room: the fittings touch each other at this size. Move them apart in Revit, or choose a smaller size (higher speed).')) : ''}
+  ${R.ok && R.cuts ? li('var(--ok)', T(`${R.cuts} réduction(s) posée(s) après un piquage.`, `${R.cuts} reducer(s) placed after a tap.`)) : ''}
+  ${R.lost ? li('var(--bad)', T(`${R.lost} connexion(s) perdue(s). Contrôle les raccords, ou annule avec Ctrl+Z dans Revit.`, `${R.lost} connection(s) lost. Check the fittings, or undo with Ctrl+Z in Revit.`)) : ''}
+  ${Object.entries(by).map(([t, w]) => li('var(--warn)', `${[...w].join(', ')} : ${esc(t)}`)).join('')}${R.warnings.map(t => li('var(--warn)', esc(t))).join('')}</div>`;
+}
+function applyView() {
+  const ch = S.rows.map((r, i) => [r, i]).filter(x => changed(x[0])), sel = ch.map(x => x[0]).filter(r => r.go);
+  const shape = sel.filter(r => !!r.b !== !!r.rv.b), mk = market(), odd = sel.filter(r => r.a && (r.b ? !mk.rect.includes(r.a) || !mk.rect.includes(r.b) : !mk.round.includes(r.a))), zero = sel.filter(r => !(r.a > 0)), nl = C.filter(loud).length;
+  const m = (c, t) => `<div class="msg"><span class="dot" style="--c:${c}"></span><span>${t}</span></div>`, names = a => a.map(r => esc(r.rep)).join(', ');
+  return `<div class="headrow"><div><h1>${T('Appliquer les sections à Revit', 'Apply sizes to Revit')}</h1><p class="muted">${T('Cette étape modifie la maquette. Contrôle la liste avant de lancer.', 'This step changes the model. Check the list before you start.')}</p></div></div>
+  <div class="grid2"><div class="glass panel">${ch.length ? `<div class="scroll"><table><thead><tr><th></th><th class="l">${T('Repère', 'Section')}</th><th class="l">${T('Dans Revit', 'In Revit')}</th><th class="l">${T('Nouvelle section', 'New size')}</th><th>${T('Vitesse m/s', 'Speed m/s')}</th><th class="l">${T('Niveau sonore', 'Sound level')}</th><th>${T('Gaines', 'Ducts')}</th></tr></thead><tbody>${ch.map(([r, i]) => `<tr><td><input type="checkbox" data-go="${i}" ${r.go ? 'checked' : ''} aria-label="${esc(r.rep)}"></td><td class="l"><b>${esc(r.rep)}</b></td><td class="l was">${size(r.rv.a, r.rv.b)}</td><td class="l was ch">${size(r.a, r.b)}</td><td>${N(C[i].V, 2)}</td><td class="l">${C[i].level ? `<span class="tag" style="--c:${COL[C[i].level]}">${esc(lvl(C[i].level))}</span>` : ''}</td><td>${r.ids.length}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty"><p>${T('Aucune section modifiée : Revit et le calcul sont identiques.', 'No changed size: Revit and the calculation match.')}</p><br><button class="btn" data-act="go" data-v="dim">${T('Ouvrir le dimensionnement', 'Open duct sizing')}</button></div>`}</div>
+  <div class="box glass"><h2>${T('Contrôles', 'Checks')}</h2>
+  ${zero.length ? m('var(--bad)', T('Dimension a ou D absente : ', 'Missing dimension a or D: ') + names(zero)) : ''}
+  ${shape.length ? m('var(--warn)', T('Passage rond / rectangulaire, donc changement de type de gaine : ', 'Round / rectangular change, so the duct type changes: ') + names(shape)) : ''}
+  ${odd.length ? m('var(--warn)', T('Taille absente de la liste de Revit : ', 'Size not in the Revit list: ') + names(odd)) : ''}
+  ${nl ? m('var(--warn)', T(`${nl} tronçon(s) au-dessus de l'objectif sonore ${lvl(S.goal)}.`, `${nl} section(s) above the sound target ${lvl(S.goal)}.`)) : m('var(--ok)', T('Objectif sonore respecté sur les gaines acier.', 'Sound target met on steel ducts.'))}
+  ${m('var(--blue)', T('Le module refait les coudes et les tés à la nouvelle section, et adapte les accessoires. Il pose une réduction quand la section change.', 'The add-in rebuilds the elbows and tees at the new size, and adapts the accessories. It places a reducer where the size changes.'))}
+  ${m('var(--blue)', T('Une seule annulation (Ctrl+Z) dans Revit remet les anciennes sections.', 'One undo (Ctrl+Z) in Revit restores the old sizes.'))}
+  ${splitBox()}
+  <button class="btn pri" data-act="apply" style="justify-self:start" ${sel.length && !zero.length ? '' : 'disabled'}>${ic('app')}${T(`Appliquer ${sel.length} section(s)`, `Apply ${sel.length} size(s)`)}</button></div></div>${report()}`;
+}
+function note() {
+  const cs = cols().filter(c => !c.revit);
+  return `<div class="headrow"><div><h1>${T('Note de calcul', 'Calculation sheet')}</h1><p class="muted">${T('A4 paysage, avec toutes les colonnes du classeur.', 'A4 landscape, with all workbook columns.')}</p></div><button class="btn pri" data-act="print">${ic('print')}${T('Imprimer ou PDF', 'Print or PDF')}</button></div>
+  <article class="paper"><h3>${T('CALCULS DE PERTES DE CHARGE AÉRAULIQUES', 'DUCT PRESSURE DROPS CALCULATION')}</h3>
+  <div class="meta"><span>${T('Affaire', 'Project')} : <b>${esc(S.affaire)}</b></span><span>${T('Réseau', 'Network')} : <b>${esc(S.reseau)}</b></span><span>${T('Rugosité M1', 'Roughness M1')} : <b>${show(S.h.m1)} mm</b> (${esc(S.h.l1)})</span><span>${T('Température de service', 'Working temperature')} : <b>${show(S.h.temp)} °C</b></span><span>${T('Rugosité M2', 'Roughness M2')} : <b>${show(S.h.m2)} mm</b> (${esc(S.h.l2)})</span><span>ρ air : <b>${N(rhoAir(S.h.temp), 3)} kg/m³</b> ${T('à la pression atmosphérique, altitude 0 m', 'at atmospheric pressure, 0 m')}</span></div>
+  <div class="wrap"><table><thead><tr>${cs.map(c => `<th>${c.title}</th>`).join('')}</tr></thead><tbody>${S.rows.map((r, i) => `<tr>${cs.map(c => `<td class="${c.t ? 'l' : ''}">${C[i].blank ? '&nbsp;' : typeof c.f === 'string' ? esc(show(r[c.f])) || (VAL.includes(c.f) && ghost(i, c.f) ? ghost(i, c.f) + '*' : '') : c.f(C[i], r).replace(/<[^>]+>/g, '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <footer><span>${new Date().toLocaleDateString(S.lang === 'fr' ? 'fr-FR' : 'en-GB')}</span><span>(1) ${T('ksi : formulaire ETD AER LOG 1230', 'ksi: form ETD AER LOG 1230')}</span>${S.rows.some(r => based(r).length) ? `<span>* ${T('valeur de base, à valider', 'base value, to validate')}</span>` : ''}<span>${T('Méthode', 'Method')} : ETD AER LOG 0230 v6</span></footer></article>`;
+}
+const hyp = () => `<div class="headrow"><div><h1>${T('Hypothèses de calcul', 'Calculation assumptions')}</h1><p class="muted">${T('Ces valeurs s\'appliquent à tous les tronçons.', 'These values apply to all sections.')}</p></div></div>
+<div class="grid2"><div class="box glass"><h2>${T('Air', 'Air')}</h2><div class="frow"><label class="f">${T('Température °C', 'Temperature °C')}<input class="in" data-h="temp" value="${show(S.h.temp)}" inputmode="decimal"></label><div class="f">${T('Masse volumique, pression atmosphérique, altitude 0 m', 'Density, atmospheric pressure, altitude 0 m')}<b id="rho" style="font-size:20px;color:var(--ink)">${N(rhoAir(S.h.temp), 3)} kg/m³</b></div></div>
+<h2>${T('Rugosité des conduits non acier', 'Roughness of non-steel ducts')}</h2>${[1, 2].map(n => `<div class="frow"><label class="f">M${n}, mm<input class="in" data-h="m${n}" value="${show(S.h['m' + n])}" inputmode="decimal"></label><label class="f">${T('Type de conduit', 'Duct type')}<input class="in t" data-h="l${n}" value="${esc(S.h['l' + n])}"></label></div>`).join('')}
+<div><h2>${T('Types de gaine Revit', 'Revit duct types')}</h2><p class="small muted">${T('Utilisé au prochain chargement du réseau.', 'Used the next time you load a network.')}</p></div>${(live ? S.doc?.types || [] : DEMO_TYPES).map((t, i) => `<div class="kv" style="align-items:center"><span>${esc(t)}</span><select class="in" data-map="${esc(t)}" style="width:130px" aria-label="${esc(t)}">${[['A', T('A · acier / alu', 'A · steel / alu')], ['M1', 'M1'], ['M2', 'M2']].map(([v, l]) => `<option value="${v}" ${tyOf(t) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`).join('')}</div>
+<div class="box glass"><h2>${T('Rugosités types (Boussicaud 2007)', 'Typical roughness (Boussicaud 2007)')}</h2>${ROUGH.map(([v, f, e], i) => `<div class="kv" style="align-items:center"><span>${T(f, e)} · <b style="color:var(--ink)">${show(v)} mm</b></span><span><button class="txt" data-act="rough" data-v="${i}.1" aria-label="M1 : ${T(f, e)}">M1</button> &nbsp; <button class="txt" data-act="rough" data-v="${i}.2" aria-label="M2 : ${T(f, e)}">M2</button></span></div>`).join('')}<p class="small muted">${T('Clique sur M1 ou M2 pour copier la valeur.', 'Click M1 or M2 to copy the value.')}</p></div>
+<div class="box glass"><h2>${T('Pertes singulières de base', 'Base singular losses')}</h2><p class="small muted">${T('Ordres de grandeur courants, à valider. Une case « ksi » vide du tableau prend ces valeurs. Une valeur saisie dans le tableau reste prioritaire.', 'Usual orders of magnitude, to validate. An empty "ksi" cell of the table takes these values. A value typed in the table has priority.')}</p>
+${[...Object.keys(KSI).map((k, i) => [k, T(k, KSI_EN[i]), 'ksi', ksiOf(k)]), ['Bouche', T('Bouche : ΔP du fabricant', 'Air terminal: manufacturer ΔP'), 'daPa', S.ksi.Bouche]].map(([k, l, u, v]) => `<label class="kv" style="align-items:center"><span>${l}</span><span><input class="in" data-ksi="${k}" value="${show(v)}" inputmode="decimal" style="width:70px"> ${u}</span></label>`).join('')}
+<p class="small muted">${T('Coude d\'un autre angle : le module prend l\'angle supérieur du tableau.', 'Elbow with another angle: the add-in takes the next larger angle.')}</p><button class="txt" data-act="ksi0" style="justify-self:start">${T('Remettre les valeurs de base', 'Restore the base values')}</button></div></div>`;
+const STEPS = () => [
+  [T('Prépare Revit', 'Prepare Revit'), [T('Saisis le débit de chaque bouche dans ses propriétés.', 'Enter the air flow of each terminal in its properties.'), T('Contrôle que les gaines sont raccordées entre elles.', 'Check that the ducts are connected.'), T('Enregistre ta maquette.', 'Save your model.')]],
+  [T('Charge le réseau', 'Load the network'), [T('Ouvre « Réseau Revit ». Clique sur Actualiser.', 'Open "Revit network". Click Refresh.'), T('Choisis le réseau, puis le chemin. « Réseau complet » dimensionne toutes les branches : les tés restent cohérents.', 'Choose the network, then the path. "Whole network" sizes all branches, so the tees stay consistent.'), T('Clique sur Charger les tronçons.', 'Click Load sections.')]],
+  [T('Contrôle les données', 'Check the data'), [T('Contrôle le débit et la longueur de chaque tronçon.', 'Check the air flow and length of each section.'), T('Contrôle le type : A pour acier ou aluminium, M1 ou M2 pour un autre matériau.', 'Check the type: A for steel or aluminium, M1 or M2 for another material.'), T('Ouvre « Hypothèses ». Contrôle la température et les rugosités.', 'Open "Assumptions". Check the temperature and roughness.')]],
+  [T('Coche les tronçons', 'Tick the sections'), [T('Coche les tronçons à dimensionner. La case du haut coche tout.', 'Tick the sections to size. The top box ticks all.'), T('Un tronçon décoché garde sa section.', 'An unticked section keeps its size.')]],
+  [T('Dimensionne : choisis une méthode', 'Size: choose one method'), [T('Méthode 1, selon le bruit : dans « Dimensionnement », choisis l\'objectif sonore. Il s\'applique aussitôt à tous les tronçons acier cochés.', 'Method 1, by noise: in "Duct sizing", choose the sound target. It applies at once to all ticked steel sections.'), T('Méthode 2, selon la vitesse ou la perte de charge : ouvre « Dimensionnement simple ». Saisis la limite, puis clique sur Dimensionner. Le module prend les tailles de Revit.', 'Method 2, by speed or pressure loss: open "Simple sizing". Enter the limit, then click Size. The add-in uses the Revit sizes.')]],
+  [T('Contrôle les pertes singulières', 'Check the singular losses'), [T('Le module donne un ksi de base aux tés, piquages, réductions et coudes. Il est en gris dans le tableau.', 'The add-in gives a base ksi to tees, taps, reducers and elbows. It is grey in the table.'), T('Pour changer une valeur de base partout, ouvre « Hypothèses ».', 'To change a base value everywhere, open "Assumptions".'), T('Pour changer un seul tronçon, sélectionne-le et saisis la valeur dans le panneau de droite.', 'To change one section only, select it and type the value in the right panel.'), T('Bouche, registre, équipement : saisis la ΔP du fabricant en daPa.', 'Air terminal, damper, equipment: enter the manufacturer ΔP in daPa.')]],
+  [T('Contrôle le résultat', 'Check the result'), [T('Lis la perte de charge totale. Elle sert à choisir le ventilateur.', 'Read the total pressure loss. Use it to choose the fan.'), T('Une case au bord orange est vide : elle compte pour zéro.', 'A cell with an orange border is empty: it counts as zero.')]],
+  [T('Applique à Revit', 'Apply to Revit'), [T('Ouvre « Appliquer à Revit ». Contrôle la liste, puis clique sur Appliquer.', 'Open "Apply to Revit". Check the list, then click Apply.'), T('Le module refait les coudes et les tés, et pose les réductions.', 'The add-in rebuilds the elbows and tees, and places the reducers.'), T('Si Revit refuse, aucune gaine ne change. Corrige les tronçons cités, puis recommence.', 'If Revit refuses, no duct changes. Correct the listed sections, then try again.'), T('Pour annuler, fais Ctrl+Z dans Revit.', 'To undo, press Ctrl+Z in Revit.')]],
+  [T('Termine', 'Finish'), [T('Recharge le réseau : les raccords ont pu changer.', 'Load the network again: the fittings can have changed.'), T('Ouvre « Note de calcul » pour imprimer ou faire un PDF.', 'Open "Calculation sheet" to print or make a PDF.')]]
+];
+const help = () => `<div class="headrow"><div><h1>${T('Aide', 'Help')}</h1><p class="muted">${T('Le dimensionnement, étape par étape.', 'Duct sizing, step by step.')}</p></div></div><div class="grid2"><div class="box glass"><ol class="steps">${STEPS().map(([t, l]) => `<li><b>${t}</b><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></li>`).join('')}</ol></div>
+<div style="display:grid;gap:14px"><div class="box glass"><h2>${T('Dans le tableau', 'In the table')}</h2><ul><li>${T('Les cases bleues sont les données à saisir. Les autres sont calculées.', 'Blue cells are inputs. The others are calculated.')}</li><li><kbd>Ctrl+I</kbd> ${T('insère une ligne au-dessus. ', 'inserts a row above. ')}<kbd>Ctrl+S</kbd> ${T('supprime la sélection.', 'deletes the selection.')}</li><li>${T('Clique sur un numéro, puis Maj+clic sur un autre, pour sélectionner plusieurs lignes.', 'Click a number, then Shift+click another, to select several rows.')}</li><li>${T('Objectif : avec b vide, il calcule un diamètre normalisé. Avec b rempli, il calcule a au multiple de 50 mm supérieur. Si l\'arrondi dépasse encore l\'objectif, il prend la taille suivante.', 'Target: with b empty, it computes a standard diameter. With b filled, it computes a, rounded up to 50 mm. If the rounded size is still above the target, it takes the next size.')}</li><li>${T('Niveau sonore : il dépend de la vitesse et du diamètre. À la même vitesse, une petite gaine dépasse l\'objectif avant une grande.', 'Sound level: it depends on the speed and the diameter. At the same speed, a small duct goes above the target before a large one.')}</li><li>${T('Glisse la barre sous le tableau, ou à sa droite, pour l\'étirer. « Agrandir » lui donne toute la fenêtre.', 'Drag the bar below the table, or on its right, to resize it. "Enlarge" gives it the full window.')}</li><li>${T('Une case au bord orange est vide. Son accessoire compte pour zéro.', 'A cell with an orange border is empty. Its accessory counts as zero.')}</li><li>${T('Une ligne vide sépare deux réseaux : le cumul repart de zéro.', 'An empty row separates two networks: the cumulative total restarts from zero.')}</li></ul></div>
+<div class="box glass"><h2>${T('Installer', 'Install')}</h2><p class="muted">${T('Ferme Revit. Colle ce dossier, une seule fois pour Revit 2022 à 2026\u00a0:', 'Close Revit. Paste this folder, once for Revit 2022 to 2026:')}</p><pre>%APPDATA%\\Autodesk\\ApplicationPlugins\\
+└─ DimAerau.bundle
+   ├─ PackageContents.xml
+   └─ Contents
+      ├─ 2022  ├─ 2023  ├─ 2024
+      ├─ 2025  └─ 2026</pre><p class="muted">${T('Ouvre Revit. L\'onglet « DIM Aérau » apparaît dans le ruban.', 'Open Revit. The "DIM Aérau" tab appears in the ribbon.')}</p></div><div class="box glass small" style="padding:12px 16px"><div class="sign">${sign()}</div></div></div></div>`;
+
+/* ---- Liaison avec Revit ---- */
+let seq = 0; const pending = new Map();
+function call(cmd, args = {}) {
+  return new Promise((ok, ko) => { const id = String(++seq); pending.set(id, { ok, ko }); chrome.webview.postMessage(JSON.stringify({ id, cmd, ...args })); });
+}
+const fromRevit = r => ({ ...R(r.rep, tyOf(r.tn), r.q || null, r.a || null, r.b || null, r.l, 0), tn: r.tn, ids: r.ids, cut: r.cut, t1: r.t1, n1: r.n1 || null, t2: r.t2, n2: r.n2 || null, t3: r.t3, n3: r.n3 || null });
+// sections lues dans Revit ; « prune » retire les liens vers les gaines supprimées
+function putSizes(list, prune) {
+  const m = new Map(list.map(x => [x.id, x]));
+  // Ctrl+Z dans Revit : les gaines coupées redeviennent une seule gaine
+  if (prune) new Set(S.rows.filter(r => r.org && !m.has(r.ids[0])).map(r => r.org.id)).forEach(id => { if (m.has(id)) S.rows.forEach(r => { if (r.org?.id === id) { r.ids = [id]; r.cut = r.org.cut; delete r.org; } }); });
+  S.rows.forEach(r => {
+    if (prune) r.ids = r.ids.filter(i => m.has(i));
+    const got = r.ids.map(i => m.get(i)).filter(Boolean); if (!got.length) return;
+    const x = got.find(x => x.a !== (r.a || 0) || x.b !== (r.b || 0)) || got[0]; r.rv = { a: x.a || null, b: x.b || null };
+  });
+}
+async function sync() { const ids = [...new Set(S.rows.flatMap(r => r.org ? [...r.ids, r.org.id] : r.ids))]; if (live && S.doc && ids.length) putSizes(await call('sizes', { ids }), true); }
+const KEEP = ['rows', 'mode', 'goal', 'sim', 'split', 'ksi', 'full', 'affaire', 'reseau', 'h', 'map', 'lang', 'iw', 'wh', 'from', 'to', 'anchor'];
+const pack = () => JSON.stringify(Object.fromEntries(KEEP.map(k => [k, S[k]])));
+function restore(o) {
+  if (!Array.isArray(o?.rows)) throw new Error(T('Ce fichier n\'est pas un calcul DIM Aérau.', 'This file is not a DIM Aérau calculation.'));
+  KEEP.forEach(k => { if (o[k] !== undefined) S[k] = o[k]; }); S.notes = []; S.report = null; undo = null;
+}
+let saver, lastSaved;
+function autosave() {
+  if (!live || !S.doc) return; clearTimeout(saver);
+  const key = S.doc.key; saver = setTimeout(() => { const text = pack(); if (text !== lastSaved && S.doc?.key === key) { lastSaved = text; call('state', { key, text }).catch(say); } }, 400);
+}
+async function connect() {
+  clearTimeout(saver); S.systems = null;
+  try {
+    const d = await call('init'); S.doc = d; S.rows = []; S.notes = []; S.report = null; S.affaire = d.project; S.reseau = ''; pick(0); S.scr = 'net';
+    if (d.state) { try { restore(JSON.parse(d.state)); lastSaved = d.state; await sync(); if (S.rows.length) S.scr = 'dim'; } catch (e) { say(e); } }
+    d.state = null; render(); S.systems = await call('systems'); if (S.scr === 'net') render();
+  } catch (e) { S.doc = null; S.systems = []; S.rows = []; render(); say(e); }
+}
+if (live) {
+  chrome.webview.addEventListener('message', e => {
+    const m = JSON.parse(e.data); if (m.event === 'doc') return connect();
+    const p = pending.get(m.id); pending.delete(m.id); if (p) 'error' in m ? p.ko(new Error(m.error)) : p.ok(m.data);
+  });
+  // retour sur la fenêtre : relit les sections (Ctrl+Z ou modification dans Revit)
+  let busy; window.addEventListener('focus', async () => { if (busy || !S.rows.length) return; busy = true; try { await sync(); if (S.scr === 'app') render(); else refresh(); } catch (e) { /* relu au prochain retour */ } busy = false; });
+}
+
+/* ---- Étirer le tableau ---- */
+function layout() { document.documentElement.style.setProperty('--iw', S.iw + 'px'); }
+function stretch() { const w = $('#work'); if (w) { w.style.flex = S.wh && !S.big ? 'none' : ''; w.style.height = S.wh && !S.big ? S.wh + 'px' : ''; document.documentElement.style.setProperty('--th', S.wh ? S.wh + 'px' : '420px'); } }
+const setW = v => { S.iw = Math.round(Math.max(240, Math.min(v, innerWidth * .5))); layout(); autosave(); };
+const setH = v => { S.wh = v ? Math.round(Math.max(300, Math.min(v, 3000))) : 0; stretch(); autosave(); };
+document.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-grip]'); if (!g) return; e.preventDefault(); g.setPointerCapture(e.pointerId);
+  const v = g.dataset.grip === 'v', x0 = e.clientX, y0 = e.clientY + $('#view').scrollTop, w0 = S.iw, h0 = v ? 0 : $('#work').offsetHeight;
+  g.onpointermove = m => { if (v) return setW(w0 + x0 - m.clientX); const el = $('#view'); setH(h0 + m.clientY + el.scrollTop - y0); if (m.clientY > innerHeight - 30) el.scrollTop += 14; };
+  g.onpointerup = g.onpointercancel = () => { g.onpointermove = g.onpointerup = g.onpointercancel = null; };
+});
+document.addEventListener('dblclick', e => { const g = e.target.closest('[data-grip]'); if (g) g.dataset.grip === 'v' ? setW(284) : setH(0); });
+document.addEventListener('keydown', e => {
+  const g = e.target.closest?.('[data-grip]'); if (!g) return; const d = { ArrowUp: -30, ArrowLeft: -30, ArrowDown: 30, ArrowRight: 30 }[e.key]; if (!d) return;
+  e.preventDefault(); g.dataset.grip === 'v' ? setW(S.iw - d) : setH($('#work').offsetHeight + d);
+});
+
+/* ---- Rendu et actions ---- */
+function render() {
+  document.documentElement.lang = S.lang; document.body.classList.toggle('big', S.big && S.scr === 'dim'); layout(); C = calc(S.rows.map(full), S.h, S.mode); header();
+  $('#view').innerHTML = { net, dim, sim, app: applyView, note, hyp, help }[S.scr](); stretch(); refresh();
+}
+let undo = null, timer;
+function toast(m, u) { undo = u || null; $('#toast').innerHTML = `<span>${m}</span>${u ? `<button class="txt" data-act="undo">${T('Annuler', 'Undo')}</button>` : ''}`; clearTimeout(timer); timer = setTimeout(() => $('#toast').innerHTML = '', 6500); }
+const snap = () => { // annule le calcul, jamais ce qui est déjà écrit dans Revit
+  const rows = structuredClone(S.rows), { from, to, anchor, reseau, goal } = S;
+  return () => { const rv = new Map(S.rows.flatMap(r => r.ids.map(i => [i, r.rv]))); rows.forEach(r => { if (rv.has(r.ids[0])) r.rv = rv.get(r.ids[0]); }); Object.assign(S, { rows, from, to, anchor, reseau, goal, ko: null }); };
+};
+const pick = i => { S.from = S.to = S.anchor = i; };
+// réseau complet : le chemin le plus défavorisé, puis chaque autre branche sans répéter une gaine ; une ligne vide les sépare
+function whole(all, first) {
+  const seen = new Map(), out = []; let n = 0;
+  const known = (r, id) => {
+    const h = seen.get(id); if (!h) return false;
+    if (!(r.cut >= 0)) return true;
+    if (h.cuts.has(-1)) { h.cuts.delete(-1); h.cuts.add(0); if (h.row.ids.length === 1) h.row.cut = 0; }
+    return h.cuts.has(r.cut);
+  };
+  [first, ...all.filter(x => x !== first).sort((x, y) => y.dp - x.dp)].forEach(p => {
+    const rows = [];
+    p.rows.forEach(r => {
+      const ids = r.ids.filter(id => !known(r, id)); if (r.ids.length && !ids.length) return;
+      r.ids = ids; ids.forEach(id => { const h = seen.get(id); if (h) h.cuts.add(r.cut); else seen.set(id, { row: r, cuts: new Set([r.cut >= 0 ? r.cut : -1]) }); });
+      r.rep = String(r.rep).replace(/\d+$/, '') + ++n; rows.push(r);
+    });
+    if (rows.length) { if (out.length) out.push(R('', 'A', null, null, null, null, 0)); out.push(...rows); }
+  });
+  return out;
+}
+// une gaine commune à plusieurs lignes prend la section du plus grand débit
+function size1(r) {
+  const g = mates(r), q = Math.max(...g.map(x => x.q || 0)), M = market()[r.b ? 'rect' : 'round'], above = a => loud(calc([{ ty: 'A', q, a, b: r.b, l: 1 }], S.h, S.mode)[0]);
+  let a = objectif(q, r.b, S.goal);
+  // la macro Excel arrondit parfois trop bas : on monte d'une taille jusqu'à respecter l'objectif
+  while (a && above(a)) a = M.find(x => x > a) || a + 50;
+  if (a) g.forEach(x => { x.a = a; x.b = r.b; });
+  return a;
+}
+const say = e => { if (e.message) toast(esc(e.message)); };
+const tick = async (b, f) => { if (b) b.disabled = true; try { await f(); } catch (e) { say(e); } finally { if (b?.isConnected) b.disabled = false; } };
+const ACT = {
+  go(v) { S.scr = v; render(); $('#view').scrollTop = 0; }, lang(v) { S.lang = v; render(); }, mode(v) { S.mode = v; render(); }, full() { S.full = !S.full; render(); },
+  row(v, e) { select(+v, e.shiftKey); },
+  crit(v) { S.sim.crit = v; S.ko = null; render(); },
+  simple() {
+    if ($('[data-sim][aria-invalid=true]') || (lim.v() && !(S.sim.v > 0)) || (lim.j() && !(S.sim.j > 0))) return toast(T('Saisis une limite plus grande que zéro.', 'Enter a limit greater than zero.'));
+    const list = ticked(); if (!list.length) return toast(T('Coche au moins un tronçon.', 'Tick at least one section.'));
+    const u = snap(), seen = new Set(), dry = [], ko = []; let n = 0;
+    list.forEach(r => {
+      if (seen.has(r)) return; const g = mates(r); g.forEach(x => seen.add(x));
+      const q = Math.max(...g.map(x => x.q || 0)), names = g.map(x => esc(x.rep)); if (!q) return dry.push(...names);
+      const s = smallest(r, q); if (!s) return ko.push(...names);
+      g.forEach(x => { if (x.a !== s.a || (x.b || null) !== s.b) n++; Object.assign(x, s); });
+    });
+    S.ko = [dry.length ? T('Débit absent : ', 'Missing air flow: ') + dry.join(', ') : '', ko.length ? T('Aucune taille ne respecte la limite (augmente la limite ou la hauteur) : ', 'No size meets the limit (increase the limit or the height): ') + ko.join(', ') : ''].filter(Boolean).join('<br>') || null;
+    render(); toast(T(`${n} section(s) modifiée(s) dans le calcul.`, `${n} size(s) changed in the calculation.`), u);
+  },
+  goalall(goal) { const u = snap(), ko = [], u0 = S.rows.map(r => r.a); if (goal) S.goal = goal; if (!ticked().length) { refresh(); return toast(T('Coche au moins un tronçon.', 'Tick at least one section.')); } let n = 0; S.rows.forEach((r, i) => { if (!on(r) || r.ty !== 'A' || !(r.q > 0)) return; const a = u0[i]; if (!size1(r)) ko.push(esc(r.rep)); else if (r.a !== a) n++; }); render(); toast(T(`${n} section(s) modifiée(s) dans le calcul.`, `${n} size(s) changed in the calculation.`) + (ko.length ? T(' b trop petit : ', ' b too small: ') + ko.join(', ') : ''), u); },
+  ins() { const n = S.to - S.from + 1, u = snap(); S.rows.splice(S.from, 0, ...Array.from({ length: n }, () => R('', 'A', null, null, null, null, 0))); render(); toast(T(`${n} ligne(s) insérée(s).`, `${n} row(s) inserted.`), u); },
+  del() { if (!S.rows.length) return; const n = S.to - S.from + 1, u = snap(); S.rows.splice(S.from, n); pick(Math.max(0, Math.min(S.from, S.rows.length - 1))); render(); toast(T(`${n} ligne(s) supprimée(s) du calcul. Revit ne change pas.`, `${n} row(s) removed from the calculation. Revit does not change.`), u); },
+  undo() { undo?.(); $('#toast').innerHTML = ''; render(); },
+  big() { S.big = !S.big; render(); }, seen() { S.notes = []; render(); },
+  show(v, e, b) { if (!live) return toast(T('Dans Revit : la vue se centre sur ces gaines et les sélectionne.', 'In Revit: the view centres on these ducts and selects them.')); tick(b, () => call('show', { ids: S.rows[S.from].ids })); },
+  link(v, e, b) { tick(b, async () => {
+    const r = S.rows[S.from]; if (!live) return toast(T('Disponible dans Revit.', 'Available in Revit.'));
+    const d = await call('link'), u = snap(); r.ids = d.ids; r.rv = { a: d.a, b: d.b || null };
+    for (const f of ['q', 'a', 'b', 'l']) if (!r[f]) r[f] = d[f] || null;
+    render(); toast(T(`Ligne liée à ${d.ids.length} gaine(s).`, `Row linked to ${d.ids.length} duct(s).`), u);
+  }); },
+  sys(v) { S.sys = +v; render(); }, path(v) { S.path = +v; render(); },
+  refreshsys(v, e, b) { tick(b, async () => { S.systems = await call('systems'); S.sys = 0; render(); }); },
+  load(v, e, b) { tick(b, async () => {
+    const u = snap();
+    if (live) {
+      if (S.path === 1) toast(T('Clique sur une bouche dans Revit. Échap pour annuler.', 'Click an air terminal in Revit. Esc to cancel.'));
+      const d = await call('load', { sys: S.systems?.[S.sys]?.id, path: S.path === 3 ? 0 : S.path });
+      // chemin le plus défavorisé : la plus grande perte de charge, puis le plus long
+      const all = d.paths.map(p => { const rows = p.rows.map(fromRevit), c = calc(rows.map(full), S.h, S.mode); return { rows, dp: c.at(-1).ct, l: rows.reduce((t, r) => t + (r.l || 0), 0) }; });
+      const worst = all.reduce((m, x) => x.dp > m.dp || (x.dp === m.dp && x.l > m.l) ? x : m);
+      S.rows = S.path === 3 ? whole(all, worst) : worst.rows; S.reseau = d.name; S.notes = d.notes;
+      if (S.path === 3 && S.rows.some(isBlank)) S.notes = [...S.notes, T('Réseau complet : le premier groupe est le chemin le plus défavorisé, sa perte de charge sert au choix du ventilateur. Les groupes suivants sont les autres branches ; leur cumul repart de zéro.', 'Whole network: the first group is the critical path, use its pressure loss to choose the fan. The next groups are the other branches; their running total starts again from zero.')];
+    } else {
+      const s = SYS[S.sys]; S.rows = demo(); S.reseau = s[0];
+      S.rows.forEach((r, i) => { r.ty = tyOf(DEMO_TYPES[r.ty !== 'A' ? 2 : r.b ? 0 : 1]); if (S.sys) { r.q = Math.round(r.q * s[1] / 33000) * 10; r.rep = s[4] + (i + 1); } });
+    }
+    S.report = null; S.ko = null; pick(0); S.scr = 'dim'; render(); const nl = C.filter(loud).length; toast(T(`${S.rows.length} tronçon(s) chargé(s) avec les tailles actuelles de Revit.`, `${S.rows.length} section(s) loaded with the current Revit sizes.`) + (nl ? T(` ${nl} au-dessus de l'objectif ${lvl(S.goal)}.`, ` ${nl} above the target ${lvl(S.goal)}.`) : ''), u);
+  }); },
+  apply(v, e, b) { tick(b, async () => {
+    const items = [], send = S.rows.filter(r => changed(r) && r.go);
+    new Set(send.flatMap(r => r.ids)).forEach(id => {
+      const g = S.rows.filter(r => r.ids.includes(id)), r = send.find(x => x.ids.includes(id));
+      if (!free(r)) return items.push({ id, a: r.a, b: r.b || 0, cut: 0 });
+      g.forEach(x => { const s = send.includes(x) ? x : x.rv; items.push({ id, a: s.a, b: s.b || 0, cut: x.cut }); });
+    });
+    const before = new Map(S.rows.flatMap(r => r.ids.map(i => [i, r.rv])));
+    const d = live ? await call('apply', { items }) : { ok: true, sizes: items, problems: [], warnings: [], lost: 0, parts: [], cuts: 0 };
+    d.parts.forEach(p => S.rows.forEach(r => { if (r.cut === p.cut && r.ids.length === 1 && r.ids[0] === p.id && !r.done) { if (p.now !== p.id || p.nowCut !== p.cut) r.org = { id: p.id, cut: p.cut }; r.ids = [p.now]; r.cut = p.nowCut; r.done = true; } }));
+    S.rows.forEach(r => { delete r.done; });
+    d.n = d.ok ? d.sizes.filter(x => { const o = before.get(x.id); return !o || ((o.a || 0) !== x.a || (o.b || 0) !== x.b); }).length : 0;
+    putSizes(d.sizes, false); S.report = d; undo = null; $('#toast').innerHTML = ''; render();
+  }); },
+  open(v, e, b) { tick(b, async () => { const t = await call('open'); if (!t) return; restore(JSON.parse(t)); S.scr = 'dim'; await sync(); render(); }); },
+  save(v, e, b) { tick(b, async () => { const f = await call('save', { text: pack() }); if (f) toast(T('Enregistré : ', 'Saved: ') + esc(f)); }); },
+  rough(v) { const [i, m] = v.split('.'); S.h['m' + m] = ROUGH[i][0]; S.h['l' + m] = T(ROUGH[i][1], ROUGH[i][2]); render(); },
+  ksi0() { S.ksi = {}; render(); },
+  print() { window.print(); }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) ACT[b.dataset.act](b.dataset.v, e, b); });
+document.addEventListener('focusin', e => { const k = e.target.closest('#tbl [data-k]'); if (k) { const i = +k.dataset.k.split('.')[0]; if (i !== S.from || S.to !== S.from) select(i); } });
+// virgule ou point ; undefined = saisie invalide
+const num = (el, min) => { const s = el.value.trim().replace(/\s/g, '').replace(',', '.'), v = s === '' ? null : Number(s), bad = v !== null && (!Number.isFinite(v) || v < min); el.setAttribute('aria-invalid', bad); return bad ? undefined : v; };
+document.addEventListener('input', e => {
+  const el = e.target, d = el.dataset;
+  if (d.k) { const [i, f] = d.k.split('.'), v = TEXT.has(f) ? el.value : num(el, 0); if (v === undefined) return; S.rows[i][f] = v; if (f === 'ty' || f === 'a' || f === 'b') mates(S.rows[i]).forEach(x => { x[f] = v; }); if (f === 'ty') select(+i); refresh(); }
+  else if (d.s === 'goal') { ACT.goalall(el.value); $('[data-s=goal]').focus(); }
+  else if (d.on) { mates(S.rows[d.on]).forEach(r => { r.on = el.checked; }); refresh(); }
+  else if ('onall' in d) { S.rows.forEach(r => { r.on = el.checked; }); refresh(); }
+  else if ('split' in d) { S.split = el.checked; if (!S.split) new Set(S.rows.map(r => mates(r).reduce((m, x) => (x.q || 0) > (m.q || 0) ? x : m))).forEach(m => mates(m).forEach(x => { x.a = m.a; x.b = m.b; })); render(); }
+  else if (d.sim) { const v = num(el, .001); if (v !== undefined) { S.sim[d.sim] = v; autosave(); } }
+  else if (d.s) { S[d.s] = el.value; refresh(); }
+  else if (d.h) { const v = d.h[0] === 'l' ? el.value : num(el, d.h === 'temp' ? -100 : .0001); if (v == null) return el.setAttribute('aria-invalid', true); S.h[d.h] = v; $('#rho').textContent = N(rhoAir(S.h.temp), 3) + ' kg/m³'; refresh(); }
+  else if (d.ksi) { const v = num(el, 0); if (v !== undefined) { S.ksi[d.ksi] = v; refresh(); } }
+  else if (d.map) S.map[d.map] = el.value;
+  else if (d.go) { mates(S.rows[d.go]).forEach(r => { r.go = el.checked; }); render(); }
+});
+document.addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (S.scr === 'dim' && e.ctrlKey && !e.shiftKey && !e.altKey && (k === 'i' || k === 's')) { e.preventDefault(); ACT[k === 'i' ? 'ins' : 'del'](); } });
+render();
+if (live) connect();
+</script>
+</body>
+</html>

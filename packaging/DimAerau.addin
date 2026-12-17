@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>DIM Aerau</Name>
+    <Assembly>DimAerau.dll</Assembly>
+    <AddInId>5d0c3c1e-7a42-4d0b-9c1c-2f6a8e4b7d13</AddInId>
+    <FullClassName>DimAerau.App</FullClassName>
+    <VendorId>ADI</VendorId>
+    <VendorDescription>Sanalkumar Adithyan</VendorDescription>
+  </AddIn>
+</RevitAddIns>

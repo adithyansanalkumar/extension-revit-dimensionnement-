@@ -1,0 +1,20 @@
+* text=auto
+*.cs      text eol=crlf
+*.csproj  text eol=crlf
+*.props   text eol=crlf
+*.cmd     text eol=crlf
+*.addin   text eol=crlf
+*.xml     text eol=crlf
+*.txt     text eol=crlf
+*.bas     text eol=crlf
+*.sh      text eol=lf
+*.html    text eol=lf
+*.mjs     text eol=lf
+*.py      text eol=lf
+*.md      text eol=lf
+*.yml     text eol=lf
+*.json    text eol=lf
+*.png     binary
+*.dll     binary
+*.zip     binary
+*.xlsm    binary

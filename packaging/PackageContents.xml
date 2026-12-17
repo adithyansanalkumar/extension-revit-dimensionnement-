@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="Revit" ProductType="Application" Name="DIM Aerau" AppVersion="{{VERSION}}" Description="Pertes de charge et dimensionnement des gaines" Author="Sanalkumar Adithyan" ProductCode="{8B7A5D0E-3B0C-4C57-8C0B-6C1E5B0F7A21}" UpgradeCode="{E1C4F0B2-9D6A-4B43-A5F4-0D2B7C9E3F58}">
+  <CompanyDetails Name="Sanalkumar Adithyan" Email="adithyansanalkumar@derichebourg-multiservices.com" />
+  <Components Description="Revit 2022">
+    <RuntimeRequirements OS="Win64" Platform="Revit" SeriesMin="R2022" SeriesMax="R2022" />
+    <ComponentEntry AppName="DimAerau" ModuleName="./Contents/2022/DimAerau.addin" AppDescription="Dimensionnement des gaines" LoadOnCommandInvocation="False" LoadOnRevitStartup="True" />
+  </Components>
+  <Components Description="Revit 2023">
+    <RuntimeRequirements OS="Win64" Platform="Revit" SeriesMin="R2023" SeriesMax="R2023" />
+    <ComponentEntry AppName="DimAerau" ModuleName="./Contents/2023/DimAerau.addin" AppDescription="Dimensionnement des gaines" LoadOnCommandInvocation="False" LoadOnRevitStartup="True" />
+  </Components>
+  <Components Description="Revit 2024">
+    <RuntimeRequirements OS="Win64" Platform="Revit" SeriesMin="R2024" SeriesMax="R2024" />
+    <ComponentEntry AppName="DimAerau" ModuleName="./Contents/2024/DimAerau.addin" AppDescription="Dimensionnement des gaines" LoadOnCommandInvocation="False" LoadOnRevitStartup="True" />
+  </Components>
+  <Components Description="Revit 2025">
+    <RuntimeRequirements OS="Win64" Platform="Revit" SeriesMin="R2025" SeriesMax="R2025" />
+    <ComponentEntry AppName="DimAerau" ModuleName="./Contents/2025/DimAerau.addin" AppDescription="Dimensionnement des gaines" LoadOnCommandInvocation="False" LoadOnRevitStartup="True" />
+  </Components>
+  <Components Description="Revit 2026">
+    <RuntimeRequirements OS="Win64" Platform="Revit" SeriesMin="R2026" SeriesMax="R2026" />
+    <ComponentEntry AppName="DimAerau" ModuleName="./Contents/2026/DimAerau.addin" AppDescription="Dimensionnement des gaines" LoadOnCommandInvocation="False" LoadOnRevitStartup="True" />
+  </Components>
+</ApplicationPackage>

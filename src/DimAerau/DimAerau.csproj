@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    One source tree, one build per Revit year:
+      dotnet build -c Release -p:RevitVersion=2022   (2022, 2023, 2024 -> .NET Framework 4.8)
+      dotnet build -c Release -p:RevitVersion=2025   (2025, 2026       -> .NET 8)
+    scripts/build.sh builds every year and packages the .bundle + zip.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework Condition="'$(RevitVersion)' &lt; '2025'">net48</TargetFramework>
+    <TargetFramework Condition="'$(RevitVersion)' &gt;= '2025'">net8.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>DimAerau</AssemblyName>
+    <RootNamespace>DimAerau</RootNamespace>
+    <OutputPath>bin\$(Configuration)\$(RevitVersion)\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CA1416;MSB3277</NoWarn>
+    <DefineConstants>$(DefineConstants);REVIT$(RevitVersion)</DefineConstants>
+    <DefineConstants Condition="'$(RevitVersion)' &gt;= '2024'">$(DefineConstants);REVIT2024_OR_GREATER</DefineConstants>
+    <DefineConstants Condition="'$(RevitVersion)' &gt;= '2025'">$(DefineConstants);REVIT2025_OR_GREATER</DefineConstants>
+  </PropertyGroup>
+
+  <!-- Version: change it here only (also update packaging/PackageContents.xml and CHANGELOG.md). -->
+  <PropertyGroup>
+    <Version>1.2.0</Version>
+    <Product>DIM Aérau</Product>
+    <Company>Sanalkumar Adithyan</Company>
+    <Authors>Sanalkumar Adithyan</Authors>
+    <Description>Pertes de charge et dimensionnement des gaines (ETD AER LOG 0230 v6)</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\ui.html" LogicalName="ui.html" />
+    <EmbeddedResource Include="Resources\icon16.png" LogicalName="icon16.png" />
+    <EmbeddedResource Include="Resources\icon32.png" LogicalName="icon32.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Revit API reference assemblies (compile only, never copied: Revit provides them). -->
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="$(RevitVersion).*" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="$(RevitVersion).*" ExcludeAssets="runtime" PrivateAssets="all" />
+    <!-- Same WebView2 version as the original 1.0 / 1.2 builds. -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.1264.42" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Runtime.Serialization" />
+  </ItemGroup>
+
+</Project>
